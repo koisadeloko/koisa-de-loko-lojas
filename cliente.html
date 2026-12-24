@@ -156,6 +156,10 @@ section{padding:52px 0}
     @keyframes klAurora{0%{transform:translate(-4%,-3%) rotate(-2deg) scale(1)}50%{transform:translate(3%,2%) rotate(2deg) scale(1.08)}100%{transform:translate(5%,-2%) rotate(-1deg) scale(1.04)}}
     .painel-anuncio .quadro::after{content:"";position:absolute;top:-60%;left:-30%;width:45%;height:220%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.30),transparent);transform:rotate(12deg);animation:klBrilho 3.6s ease-in-out infinite}
     .painel-anuncio .selo,.painel-anuncio .frases{position:relative;z-index:1}
+    .painel-anuncio .letreiro{position:relative;z-index:1;overflow:hidden;margin:2px -22px 4px;white-space:nowrap}
+    .painel-anuncio .letreiro-trilho{display:inline-flex;white-space:nowrap;animation:klLetreiro 14s linear infinite;will-change:transform}
+    .painel-anuncio .letreiro-trilho span{font-size:clamp(30px,7.5vw,46px);font-weight:900;letter-spacing:1px;padding-right:14px;background:linear-gradient(92deg,#fde047,#facc15 30%,#fb923c 65%,#f97316);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 8px rgba(0,0,0,.45))}
+    @keyframes klLetreiro{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
     @keyframes klBrilho{0%{left:-35%}55%{left:110%}100%{left:110%}}
     .painel-anuncio .selo{display:inline-block;background:#fff;color:#b45309;font-weight:800;border-radius:999px;padding:6px 16px;font-size:clamp(18px,4.5vw,26px);letter-spacing:.5px;animation:klPulso 1.6s ease-in-out infinite}
     @keyframes klPulso{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
@@ -169,7 +173,7 @@ section{padding:52px 0}
   </style>
   <div class="painel-anuncio" aria-label="Anúncios da plataforma">
     <div class="quadro">
-      <span class="selo">R$ 10 OFF</span>
+      <div class="letreiro" aria-hidden="true"><div class="letreiro-trilho"><span>R$ 10 OFF ★ PRIMEIRA COMPRA ★ R$ 10 OFF ★ PEDIDOS ACIMA DE R$ 35 ★&nbsp;</span><span>R$ 10 OFF ★ PRIMEIRA COMPRA ★ R$ 10 OFF ★ PEDIDOS ACIMA DE R$ 35 ★&nbsp;</span></div></div>
       <div class="frases">
         <div class="frase"><strong>Primeira compra? O desconto é seu!</strong><span>Use o cupom de boas-vindas: R$ 10 OFF em pedidos acima de R$ 35.</span></div>
         <div class="frase"><strong>Indique um amigo e ganhem juntos</strong><span>Ele faz a primeira compra e você também ganha cupom.</span></div>
