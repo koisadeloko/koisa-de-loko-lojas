@@ -117,6 +117,12 @@ section{padding:52px 0}
 .btn-primary{background:linear-gradient(180deg,var(--yellow),var(--orange));color:#231300}
 .footer-bottom{border-top:1px solid var(--line);margin-top:34px;padding:20px 0 12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted2);font-size:.92rem}
 .empty{display:none;color:var(--muted);border:1px dashed var(--line);border-radius:16px;padding:20px;text-align:center}
+
+.kl-face{display:inline-block;width:.86em;height:.86em;margin-left:.05em;vertical-align:-.09em;color:#ff9e2c}
+.kl-face svg{display:block;width:100%;height:100%;animation:klSpin 7s linear infinite}
+.kl-face .kl-eyes{transform-box:fill-box;transform-origin:center;animation:klBlink 3.6s ease-in-out infinite}
+@keyframes klSpin{from{transform:rotate(180deg)}to{transform:rotate(540deg)}}
+@keyframes klBlink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}97%{transform:scaleY(1)}}
 </style>
 </head>
 <body>
@@ -124,7 +130,7 @@ section{padding:52px 0}
 
 <header class="topnav">
   <div class="wrap topnav-in">
-    <a class="brand" href="#topo"><span class="brand-name" role="img" aria-label="Koisa de Loko"><span aria-hidden="true">KOISA&nbsp;DE&nbsp;<span class="loko-grad">⅃Oꓘ☺︎</span></span></span></a>
+    <a class="brand" href="#topo"><span class="brand-name" role="img" aria-label="Koisa de Loko"><span aria-hidden="true">KOISA&nbsp;DE&nbsp;<span class="loko-grad">⅃Oꓘ</span><span class="kl-face"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="8"/><g class="kl-eyes" fill="currentColor"><circle cx="35" cy="41" r="6.5"/><circle cx="65" cy="41" r="6.5"/></g><path d="M31 60 Q50 75 69 60" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></svg></span></span></span></a>
     <a class="lojas-link" href="/">Tem uma loja? Cadastre-se</a>
   </div>
 </header>
@@ -345,7 +351,7 @@ section{padding:52px 0}
       <div class="save-panel">
         <div class="save-head">
           <span class="sec-kicker">Acesso rápido</span>
-          <h2>Deixe a <span class="brand-name" role="img" aria-label="Koisa de Loko"><span aria-hidden="true">KOISA&nbsp;DE&nbsp;<span class="loko-grad">⅃Oꓘ☺︎</span></span></span> na sua tela principal</h2>
+          <h2>Deixe a <span class="brand-name" role="img" aria-label="Koisa de Loko"><span aria-hidden="true">KOISA&nbsp;DE&nbsp;<span class="loko-grad">⅃Oꓘ</span><span class="kl-face"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="8"/><g class="kl-eyes" fill="currentColor"><circle cx="35" cy="41" r="6.5"/><circle cx="65" cy="41" r="6.5"/></g><path d="M31 60 Q50 75 69 60" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></svg></span></span></span> na sua tela principal</h2>
           <p>Você não precisa baixar nada em loja de aplicativos. Salve esta página como atalho e volte para ela com um toque, como se fosse um aplicativo.</p>
         </div>
         <div class="save-grid">
@@ -387,12 +393,12 @@ section{padding:52px 0}
       </div>
       <div class="partner">
         <span class="sec-kicker">Para lojistas</span>
-        <h2>Tem uma loja? Seja parceiro da <span class="brand-name" role="img" aria-label="Koisa de Loko"><span aria-hidden="true">KOISA&nbsp;DE&nbsp;<span class="loko-grad">⅃Oꓘ☺︎</span></span></span></h2>
+        <h2>Tem uma loja? Seja parceiro da <span class="brand-name" role="img" aria-label="Koisa de Loko"><span aria-hidden="true">KOISA&nbsp;DE&nbsp;<span class="loko-grad">⅃Oꓘ</span><span class="kl-face"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="8"/><g class="kl-eyes" fill="currentColor"><circle cx="35" cy="41" r="6.5"/><circle cx="65" cy="41" r="6.5"/></g><path d="M31 60 Q50 75 69 60" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></svg></span></span></span></h2>
         <p>Cadastro <strong>grátis</strong>, <strong>3 meses sem mensalidade</strong> e comissão de só <strong>10%</strong> sobre o que vender. O cliente pede e paga dentro da plataforma — você só prepara o pedido e entrega para o entregador com o código.</p>
         <a class="btn btn-primary" href="/#cadastro">Quero ser parceiro</a>
       </div>
       <div class="footer-bottom">
-        <span><span class="brand-name" role="img" aria-label="Koisa de Loko"><span aria-hidden="true">KOISA&nbsp;DE&nbsp;<span class="loko-grad">⅃Oꓘ☺︎</span></span></span> — Delivery • Mongaguá • Itanhaém</span>
+        <span><span class="brand-name" role="img" aria-label="Koisa de Loko"><span aria-hidden="true">KOISA&nbsp;DE&nbsp;<span class="loko-grad">⅃Oꓘ</span><span class="kl-face"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="8"/><g class="kl-eyes" fill="currentColor"><circle cx="35" cy="41" r="6.5"/><circle cx="65" cy="41" r="6.5"/></g><path d="M31 60 Q50 75 69 60" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></svg></span></span></span> — Delivery • Mongaguá • Itanhaém</span>
         <span><a href="#topo">Voltar ao topo</a></span>
       </div>
     </div>
