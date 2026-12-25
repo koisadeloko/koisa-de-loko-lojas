@@ -198,7 +198,7 @@ function calcularFrete(loja, cliente){
 
 /* ---------- divisão do dinheiro (regra fechada dela) ----------
    Comissão dela: 10% sobre os produtos, INTEIRA.
-   Taxa do gateway sai da parte da LOJA (Pix 0,99% · débito 1,99% · crédito 4,98% sobre o total cobrado).
+   Taxa do gateway sai da parte da LOJA (Pix 0,99% · crédito 4,98% sobre o total cobrado).
    Frete: 100% do entregador. Se a loja faz frete grátis (promoção dela), a LOJA cobre o frete.
    Gorjeta: 100% do entregador. */
 var TAXA_GATEWAY = { pix: 0.0099, debito: 0.0199, credito: 0.0498 };
@@ -643,7 +643,7 @@ function viewCliente(){
       '<div class="field"><label>Gorjeta para o entregador (opcional, 100% dele)</label>' +
       '<select id="ck-gorjeta"><option value="0">Sem gorjeta</option><option value="2">R$ 2,00</option><option value="5">R$ 5,00</option><option value="10">R$ 10,00</option></select></div>' +
       '<div class="field"><label>Pagamento dentro da plataforma (simulado)</label>' +
-      '<select id="ck-pagamento"><option value="pix">Pix</option><option value="debito">Cartão de débito</option><option value="credito">Cartão de crédito</option></select></div>' +
+      '<select id="ck-pagamento"><option value="pix">Pix</option><option value="credito">Cartão de crédito</option></select></div>' +
       '<table class="split"><tr><td>Produtos</td><td>' + fmt(subtotal) + "</td></tr>" +
       (VIEW.tipoEntrega === "retirada"
         ? '<tr><td>Entrega</td><td>Retirada na loja</td></tr>'
