@@ -446,6 +446,22 @@ function lojaDestaqueDoDia(){
   var diaNum = Math.floor(Date.now() / 86400000);
   return aprovadas[diaNum % aprovadas.length];
 }
+function agendaDestaques(qtd){
+  var aprovadas = DB.lojas.filter(function(l){ return l.aprovada; });
+  var res = [];
+  if(!aprovadas.length) return res;
+  var diaNum = Math.floor(Date.now() / 86400000);
+  for(var i = 0; i < qtd; i++){
+    var d = new Date(); d.setDate(d.getDate() + i);
+    res.push({ data: d, loja: aprovadas[(diaNum + i) % aprovadas.length] });
+  }
+  return res;
+}
+function rotuloDia(offset, data){
+  if(offset === 0) return "Hoje";
+  if(offset === 1) return "Amanhã";
+  return data.toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" });
+}
 function cartaoDestaque(l, c, titulo){
   var f = calcularFrete(l, c);
   return '<div class="card" style="border-color:rgba(255,184,0,.65)">' +
@@ -679,6 +695,10 @@ function viewLoja(){
   var pagoHoje = DB.destaquesPagos[l.id] === hojeStr();
   html += '<div class="card"><h3>⭐ Destaque pago</h3><p class="muted small" style="margin:6px 0 10px">Além do seu dia grátis no rodízio, sua loja pode aparecer em destaque <b style="color:#fff">hoje</b>, junto com a loja do dia, por <b style="color:#fff">R$ 9,90</b> o dia.</p>' +
     (pagoHoje ? '<p><span class="tag verde">DESTAQUE PAGO ATIVO HOJE ✓</span></p>' : '<div class="rowbtns"><button class="btn" onclick="lojaComprarDestaque()">Aparecer em destaque hoje — R$ 9,90 (simulado)</button></div>') + '</div>';
+  var agLoja = agendaDestaques(30), meuIdx = -1;
+  agLoja.forEach(function(a, i){ if(a.loja.id === l.id && meuIdx < 0) meuIdx = i; });
+  if(meuIdx > 0)
+    html += '<div class="card"><p class="muted">📅 Seu próximo dia grátis no rodízio do Destaque do Dia: <b style="color:#fff">' + rotuloDia(meuIdx, agLoja[meuIdx].data) + '</b>. Nesse dia sua loja aparece no topo para todos os clientes, sem você pagar nada — a agenda é automática, o sistema cuida dela.</p></div>';
   html += '<h2 class="sec">Pedidos</h2>';
   if(!pedidos.length) html += '<div class="card"><p class="muted">Nenhum pedido ainda. Quando um cliente pedir, o pedido aparece aqui.</p></div>';
   pedidos.slice().reverse().forEach(function(p){
@@ -842,6 +862,11 @@ function viewDona(){
   pendEnt.forEach(function(e){
     html += '<div class="card"><b>Entregador:</b> ' + esc(e.nome) + ' <span class="tag teste">CADASTRO DE TESTE</span><p class="muted small">' + esc(e.veiculo) + " · " + esc(e.telefone) + '</p><div class="rowbtns"><button class="btn verde" onclick="aprovarEnt(\'' + e.id + '\')">Aprovar entregador</button><button class="btn perigo" onclick="recusarEnt(\'' + e.id + '\')">Recusar</button></div></div>';
   });
+  var agDona = agendaDestaques(7);
+  if(agDona.length){
+    html += '<h2 class="sec">📅 Destaque do Dia — agenda automática</h2><div class="card"><p class="muted small" style="margin-bottom:8px">O sistema sorteia e agenda sozinho: todo dia uma loja, sem repetir, até todas terem o seu dia. Você não precisa lembrar de nada — a agenda já fica salva aqui.</p>' +
+      agDona.map(function(a, i){ return '<div class="kv"><span>' + rotuloDia(i, a.data) + " · " + a.data.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) + '</span><b>' + esc(a.loja.nome) + "</b></div>"; }).join("") + '</div>';
+  }
   html += '<h2 class="sec">Todos os pedidos e a divisão do dinheiro</h2>';
   if(!DB.pedidos.length) html += '<div class="card"><p class="muted">Nenhum pedido ainda. Faça um pedido de teste na Área do Cliente.</p></div>';
   var totalComissao = 0;
