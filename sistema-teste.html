@@ -115,7 +115,8 @@ table.split tr.total td{border-bottom:none;font-size:1.05rem}
 .rowbtns .btn{flex:1}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:.95rem}
 .kv:last-child{border-bottom:none}
-.kv b{white-space:nowrap}
+.kv>span{min-width:0}
+.kv b{white-space:nowrap;flex:0 0 auto}
 footer{text-align:center;color:var(--muted);font-size:.85rem;padding:10px 16px 30px}
 </style>
 </head>
@@ -777,7 +778,7 @@ function viewDona(){
       '<tr><td>Loja recebe (líquido)</td><td>' + fmt(d.lojaLiquido) + "</td></tr></table>" +
       '<p class="muted small" style="margin-top:6px">' + esc(p.historico.join(" · ")) + "</p></div>";
   });
-  html += '<div class="card alt"><div class="kv"><span><b>Sua comissão acumulada (pedidos entregues)</b></span><b style="color:var(--yellow);font-size:1.15rem">' + fmt(totalComissao) + "</b></div>" +
+  html += '<div class="card alt"><div style="text-align:center"><b>Sua comissão acumulada (pedidos entregues)</b><div style="color:var(--yellow);font-size:1.6rem;font-weight:800;margin-top:6px">' + fmt(totalComissao) + "</div></div>" +
     '<p class="muted small" style="margin-top:6px">No sistema real, esse dinheiro cai na conta PJ do Mercado Pago e a divisão é calculada sozinha a cada pedido, como nesta tela.</p></div>';
   if(DB.ajudas.length){
     html += '<h2 class="sec">Pedidos de ajuda dos clientes</h2>';
