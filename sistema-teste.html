@@ -219,6 +219,7 @@ function seed(){
     ],
     pedidos: [],
     ajudas: [],
+    destaquesPagos: {},
     carrinhos: {} /* telefone do cliente -> { lojaId: {prodId: qtd} } */
   };
 }
@@ -231,6 +232,7 @@ function loadDB(){
 }
 function saveDB(db){ try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch(e){} }
 var DB = loadDB();
+DB.destaquesPagos = DB.destaquesPagos || {};
 
 /* sessão: { papel: 'cliente'|'loja'|'entregador'|'dona', clienteTel, lojaId, entId } */
 function loadSes(){
@@ -437,11 +439,22 @@ function mudarQtd(lojaId, pid, delta){
   car[lojaId][pid] = Math.max(0, (car[lojaId][pid]||0) + delta);
   saveDB(DB); render();
 }
+function hojeStr(){ var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 function lojaDestaqueDoDia(){
   var aprovadas = DB.lojas.filter(function(l){ return l.aprovada; });
   if(!aprovadas.length) return null;
   var diaNum = Math.floor(Date.now() / 86400000);
   return aprovadas[diaNum % aprovadas.length];
+}
+function cartaoDestaque(l, c, titulo){
+  var f = calcularFrete(l, c);
+  return '<div class="card" style="border-color:rgba(255,184,0,.65)">' +
+    '<div style="background:rgba(255,184,0,.18);color:var(--yellow);font-weight:800;text-align:center;padding:7px 10px;border-radius:10px;margin-bottom:10px;letter-spacing:.04em">' + titulo + '</div>' +
+    '<div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:200px"><h3>' + esc(l.nome) + ' <span class="tag teste">LOJA DE TESTE</span></h3>' +
+    '<p class="muted small">' + esc(l.categoria) + " · " + esc(l.cidade) + " · " + String(l.distKm).replace(".", ",") + " km de você</p>" +
+    (l.freteGratis ? '<p><span class="tag verde">FRETE GRÁTIS (promoção da loja)</span></p>' : '<p class="muted small">Entrega: ' + fmt(f.valor) + "</p>") +
+    (l.bonusPct > 0 ? '<p class="muted small">Loja com bônus de ' + l.bonusPct + '% nos produtos (vale na sua conta da plataforma).</p>' : "") +
+    '</div><button class="btn mini" onclick="abrirLoja(\'' + l.id + '\')">Ver cardápio</button></div></div>';
 }
 function viewCliente(){
   if(VIEW.tela === "loja-detalhe") return viewLojaDetalhe();
@@ -451,16 +464,11 @@ function viewCliente(){
   '<div class="wrap">' + flashHTML();
   /* destaque do dia: roda entre todas as lojas, sem repetir, até todas terem o seu dia */
   var dest = lojaDestaqueDoDia();
-  if(dest){
-    var fd = calcularFrete(dest, c);
-    html += '<div class="card" style="border-color:rgba(255,184,0,.65)">' +
-      '<div style="background:rgba(255,184,0,.18);color:var(--yellow);font-weight:800;text-align:center;padding:7px 10px;border-radius:10px;margin-bottom:10px;letter-spacing:.04em">⭐ LOJA EM DESTAQUE DO DIA</div>' +
-      '<div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:200px"><h3>' + esc(dest.nome) + ' <span class="tag teste">LOJA DE TESTE</span></h3>' +
-      '<p class="muted small">' + esc(dest.categoria) + " · " + esc(dest.cidade) + " · " + String(dest.distKm).replace(".", ",") + " km de você</p>" +
-      (dest.freteGratis ? '<p><span class="tag verde">FRETE GRÁTIS (promoção da loja)</span></p>' : '<p class="muted small">Entrega: ' + fmt(fd.valor) + "</p>") +
-      (dest.bonusPct > 0 ? '<p class="muted small">Loja com bônus de ' + dest.bonusPct + '% nos produtos (vale na sua conta da plataforma).</p>' : "") +
-      '</div><button class="btn mini" onclick="abrirLoja(\'' + dest.id + '\')">Ver cardápio</button></div></div>';
-  }
+  if(dest) html += cartaoDestaque(dest, c, "⭐ LOJA EM DESTAQUE DO DIA");
+  /* destaques pagos (R$ 9,90 o dia): aparecem junto com a loja do dia */
+  DB.lojas.filter(function(l){ return l.aprovada && DB.destaquesPagos[l.id] === hojeStr() && (!dest || l.id !== dest.id); }).forEach(function(l){
+    html += cartaoDestaque(l, c, "⭐ LOJA EM DESTAQUE");
+  });
   /* lojas */
   html += '<h2 class="sec">Lojas parceiras</h2>';
   DB.lojas.filter(function(l){ return l.aprovada; }).forEach(function(l){
@@ -668,6 +676,9 @@ function viewLoja(){
   var destLoja = lojaDestaqueDoDia();
   if(destLoja && destLoja.id === l.id)
     html += '<div class="card" style="border-color:rgba(255,184,0,.65)"><div style="background:rgba(255,184,0,.18);color:var(--yellow);font-weight:800;text-align:center;padding:7px 10px;border-radius:10px;letter-spacing:.04em">⭐ HOJE SUA LOJA É O DESTAQUE DO DIA</div><p class="muted small" style="margin-top:8px">Sua loja está no topo da área do cliente hoje, para todos verem. O destaque roda entre todas as lojas cadastradas, sem repetir, até todas terem o seu dia.</p></div>';
+  var pagoHoje = DB.destaquesPagos[l.id] === hojeStr();
+  html += '<div class="card"><h3>⭐ Destaque pago</h3><p class="muted small" style="margin:6px 0 10px">Além do seu dia grátis no rodízio, sua loja pode aparecer em destaque <b style="color:#fff">hoje</b>, junto com a loja do dia, por <b style="color:#fff">R$ 9,90</b> o dia.</p>' +
+    (pagoHoje ? '<p><span class="tag verde">DESTAQUE PAGO ATIVO HOJE ✓</span></p>' : '<div class="rowbtns"><button class="btn" onclick="lojaComprarDestaque()">Aparecer em destaque hoje — R$ 9,90 (simulado)</button></div>') + '</div>';
   html += '<h2 class="sec">Pedidos</h2>';
   if(!pedidos.length) html += '<div class="card"><p class="muted">Nenhum pedido ainda. Quando um cliente pedir, o pedido aparece aqui.</p></div>';
   pedidos.slice().reverse().forEach(function(p){
@@ -704,6 +715,7 @@ function viewLoja(){
   html += "</div>";
   return html;
 }
+function lojaComprarDestaque(){ DB.destaquesPagos[SES.lojaId] = hojeStr(); saveDB(DB); setMsg("Destaque pago ativado (simulado): sua loja aparece em destaque hoje, junto com a loja do dia, por R$ 9,90."); render(); }
 function lojaAceitar(id){ var p = getPedido(id); p.status = "preparo"; p.historico.push("Loja aceitou às " + agora()); saveDB(DB); setMsg("Pedido #" + p.numero + " aceito e em preparo."); render(); }
 function lojaPronto(id){
   var p = getPedido(id);
