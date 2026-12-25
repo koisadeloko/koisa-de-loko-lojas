@@ -527,6 +527,14 @@ function emojiCat(cat){
   return "🍽️";
 }
 function filtrarCat(cat){ VIEW.catFiltro = cat; render(); }
+function filtrarBusca(txt){
+  VIEW.busca = txt;
+  var q = (txt || "").toLowerCase().trim();
+  document.querySelectorAll(".loja-card").forEach(function(card){
+    var alvo = card.getAttribute("data-busca") || "";
+    card.style.display = (!q || alvo.indexOf(q) >= 0) ? "" : "none";
+  });
+}
 var bannerTimer = null, bannerIdx = 0;
 function girarBanner(){
   var box = document.getElementById("bannerbox");
@@ -543,7 +551,11 @@ function viewCliente(){
   if(VIEW.tela === "loja-detalhe") return viewLojaDetalhe();
   if(VIEW.tela === "acompanhar") return viewAcompanhar();
   var c = getCliente(SES.clienteTel);
-  var html = topoHTML("Olá, " + esc(c.nome.split(" ")[0]) + "! Faça já o seu pedido nas lojas de Mongaguá e Itanhaém") +
+  var html = '<div class="hero-bg"><div class="aurora-band" aria-hidden="true"></div>' +
+  '<div class="hero" style="padding:26px 16px 18px"><div class="brand-name">KOISA DE <span class="grad">⅃Oꓘ☺︎</span></div>' +
+  '<div style="margin-top:16px;text-align:left;color:#fff;font-weight:700;font-size:1.02rem">📍 Entregar em <span style="color:var(--yellow)">' + esc(c.cidade || "Mongaguá e Itanhaém") + '</span></div>' +
+  '<div class="field" style="margin:10px 0 0;text-align:left"><input id="busca-cliente" type="search" placeholder="Buscar loja ou produto…" value="' + esc(VIEW.busca || "") + '" oninput="filtrarBusca(this.value)"></div>' +
+  '<div><span class="badge-teste">ETAPA 1 · VERSÃO DE TESTE</span></div></div></div>' +
   '<div class="wrap">' + flashHTML();
   /* banner do topo: cupom da plataforma + destaque do dia (rodízio sem repetir) + destaques pagos de R$ 9,90, girando sozinhos */
   html += bannerDestaqueHTML(c);
@@ -570,7 +582,7 @@ function viewCliente(){
   if(!lojasVis.length) html += '<div class="card"><p class="muted">Nenhuma loja nesta categoria por enquanto.</p></div>';
   lojasVis.forEach(function(l){
     var f = calcularFrete(l, c);
-    html += '<div class="card"><div class="loja-foto">' + emojiCat(l.categoria) + (l.nota ? '<span class="nota-badge">★ ' + String(l.nota).replace(".", ",") + "</span>" : "") + "</div>" +
+    html += '<div class="card loja-card" data-busca="' + esc((l.nome + " " + l.categoria + " " + l.cidade + " " + l.produtos.map(function(p){ return p.nome; }).join(" ")).toLowerCase()) + '"><div class="loja-foto">' + emojiCat(l.categoria) + (l.nota ? '<span class="nota-badge">★ ' + String(l.nota).replace(".", ",") + "</span>" : "") + "</div>" +
       '<div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap">' +
       '<div style="flex:1;min-width:200px"><h3>' + esc(l.nome) + ' <span class="tag teste">LOJA DE TESTE</span></h3>' +
       '<p class="muted small">' + esc(l.categoria) + " · " + esc(l.cidade) + " · " + String(l.distKm).replace(".", ",") + " km de você" + (l.nota ? " · ★ " + String(l.nota).replace(".", ",") + " (" + l.avaliacoes + " avaliações)" : "") + "</p>" +
