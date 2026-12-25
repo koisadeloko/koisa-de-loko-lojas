@@ -66,6 +66,8 @@ h3{font-size:1.05rem}
 .tag.teste{background:rgba(255,184,0,.14);color:var(--yellow);border-color:rgba(255,184,0,.55)}
 .tag.verde{background:rgba(0,214,138,.14);color:var(--green);border-color:rgba(0,214,138,.5)}
 .tag.socorro{background:rgba(255,90,106,.16);color:var(--red);border-color:rgba(255,90,106,.55)}
+.card.fim{border-color:rgba(0,214,138,.6)}
+.fim-banner{background:rgba(0,214,138,.16);color:var(--green);font-weight:800;text-align:center;padding:7px 10px;border-radius:10px;margin-bottom:10px;letter-spacing:.04em}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:none;border-radius:14px;padding:12px 18px;font-size:1rem;font-weight:700;color:#14142e;background:linear-gradient(90deg,var(--yellow),var(--orange));transition:transform .08s}
 .btn:active{transform:scale(.98)}
 .btn.secundario{background:var(--card2);color:#fff;border:1.5px solid var(--line)}
@@ -478,8 +480,8 @@ function viewCliente(){
   html += '<h2 class="sec">Meus pedidos</h2>';
   if(!meus.length) html += '<div class="card"><p class="muted">Nenhum pedido ainda.</p></div>';
   meus.slice().reverse().forEach(function(p){
-    html += '<div class="card"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:180px"><b>Pedido #' + p.numero + "</b> · " + esc(getLoja(p.lojaId).nome) +
-      '<br><span class="muted small">' + esc(STATUS_TXT[p.status]) + " · Total " + fmt(p.divisao.totalCliente + (p.divisao.gorjeta ? 0 : 0)) + "</span></div>" +
+    html += '<div class="card' + (p.status === "entregue" ? " fim" : "") + '">' + (p.status === "entregue" ? '<div class="fim-banner">✓ ENTREGUE — PEDIDO FINALIZADO</div>' : "") + '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:180px"><b>Pedido #' + p.numero + "</b> · " + esc(getLoja(p.lojaId).nome) +
+      '<br><span class="muted small">' + (p.status === "entregue" ? '<b style="color:var(--green)">' + esc(STATUS_TXT[p.status]) + "</b>" : esc(STATUS_TXT[p.status])) + " · Total " + fmt(p.divisao.totalCliente + (p.divisao.gorjeta ? 0 : 0)) + "</span></div>" +
       '<button class="btn mini secundario" onclick="acompanhar(\'' + p.id + '\')">Acompanhar</button></div></div>';
   });
   html += "</div>";
@@ -615,8 +617,8 @@ function viewLoja(){
           ? '<div style="height:10px"></div><div class="field"><label>Retirada na loja: digite os 4 dígitos que o cliente mostrar</label><input id="ret-' + p.id + '" inputmode="numeric" maxlength="4" placeholder="4 dígitos do celular do cliente"></div><div class="rowbtns"><button class="btn verde" onclick="lojaConfirmarRetirada(\'' + p.id + '\')">Confirmar retirada</button></div>'
           : "");
     }
-    html += '<div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>Pedido #' + p.numero + "</b>" +
-      '<span class="tag">' + esc(STATUS_TXT[p.status]) + "</span>" +
+    html += '<div class="card' + (p.status === "entregue" ? " fim" : "") + '">' + (p.status === "entregue" ? '<div class="fim-banner">✓ ENTREGUE — PEDIDO FINALIZADO</div>' : "") + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>Pedido #' + p.numero + "</b>" +
+      '<span class="tag' + (p.status === "entregue" ? " verde" : "") + '">' + esc(STATUS_TXT[p.status]) + "</span>" +
       (p.tipo === "retirada" ? '<span class="tag">RETIRADA NA LOJA</span>' : '<span class="tag">ENTREGA</span>') +
       (p.socorro ? '<span class="tag socorro">SOCORRO</span>' : "") + "</div>" +
       '<p class="muted small" style="margin:6px 0">Cliente: ' + esc(p.clienteNome) + " · " + esc(NOME_PAGAMENTO[p.pagamento]) + " · feito às " + esc(p.criadoAs) + "</p>" +
@@ -765,8 +767,8 @@ function viewDona(){
   DB.pedidos.slice().reverse().forEach(function(p){
     var d = p.divisao, loja = getLoja(p.lojaId);
     if(p.status === "entregue") totalComissao += d.comissao;
-    html += '<div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>Pedido #' + p.numero + "</b>" +
-      '<span class="tag">' + esc(STATUS_TXT[p.status]) + "</span>" + (p.socorro ? '<span class="tag socorro">SOCORRO</span>' : "") + "</div>" +
+    html += '<div class="card' + (p.status === "entregue" ? " fim" : "") + '">' + (p.status === "entregue" ? '<div class="fim-banner">✓ ENTREGUE — PEDIDO FINALIZADO</div>' : "") + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>Pedido #' + p.numero + "</b>" +
+      '<span class="tag' + (p.status === "entregue" ? " verde" : "") + '">' + esc(STATUS_TXT[p.status]) + "</span>" + (p.socorro ? '<span class="tag socorro">SOCORRO</span>' : "") + "</div>" +
       '<p class="muted small" style="margin:6px 0">' + esc(loja.nome) + " → " + esc(p.clienteNome) +
       (p.entregadorId ? " · Entregador: " + esc(nomeEnt(p.entregadorId)) : "") +
       " · " + esc(NOME_PAGAMENTO[p.pagamento]) + " · " + (p.tipo === "retirada" ? "Retirada na loja" : "Entrega") + "</p>" +
