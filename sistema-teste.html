@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KOISA DE ⅃Oꓘ☺︎ — Sistema de Pedidos (Etapa 1 · Teste)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Montserrat:wght@800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080826; --card:#12123a; --card2:#171748; --line:#26265c;
+  --txt:#ffffff; --muted:#c7c7e8;
+  --yellow:#FFB800; --orange:#FF6A00; --orange2:#FF8A1E;
+  --green:#00d68a; --red:#ff5a6a; --violet:#9b5cff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+a{color:var(--orange2)}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:1rem}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 40px}
+
+/* ===== Topo com aurora (padrão oficial: aurora SÓ no topo, atrás da marca) ===== */
+.hero-bg{position:relative;overflow:hidden;background:
+  radial-gradient(1100px 480px at 50% -120px, rgba(155,92,255,.26), transparent 62%),
+  radial-gradient(820px 380px at 8% -40px, rgba(0,214,138,.20), transparent 55%),
+  radial-gradient(820px 380px at 95% 0%, rgba(255,106,0,.13), transparent 55%),
+  linear-gradient(180deg,#0a0a30 0%, #0c0c38 58%, var(--bg) 100%)}
+.hero-bg::before{content:"";position:absolute;inset:0;background:
+  radial-gradient(1.5px 1.5px at 12% 20%, #fff 50%, transparent 51%),
+  radial-gradient(1px 1px at 27% 10%, #fff 50%, transparent 51%),
+  radial-gradient(1.5px 1.5px at 43% 24%, #fff 50%, transparent 51%),
+  radial-gradient(1px 1px at 60% 12%, #fff 50%, transparent 51%),
+  radial-gradient(1.5px 1.5px at 77% 22%, #fff 50%, transparent 51%),
+  radial-gradient(1px 1px at 89% 9%, #fff 50%, transparent 51%),
+  radial-gradient(1px 1px at 6% 42%, rgba(255,255,255,.65) 50%, transparent 51%),
+  radial-gradient(1px 1px at 94% 40%, rgba(255,255,255,.65) 50%, transparent 51%),
+  radial-gradient(1px 1px at 35% 6%, rgba(255,255,255,.8) 50%, transparent 51%),
+  radial-gradient(1px 1px at 68% 30%, rgba(255,255,255,.55) 50%, transparent 51%);
+  opacity:.8;pointer-events:none}
+.aurora-band{position:absolute;left:-10%;right:-10%;top:-34px;height:190px;filter:blur(30px);opacity:.5;pointer-events:none;background:linear-gradient(90deg, transparent 0%, rgba(0,230,140,.6) 22%, rgba(0,194,168,.45) 48%, rgba(155,92,255,.5) 78%, transparent 100%);transform:rotate(-2deg);border-radius:50%}
+.hero{position:relative;text-align:center;padding:34px 16px 22px}
+.brand-name{font-family:Montserrat,sans-serif;font-weight:900;letter-spacing:.02em;font-size:clamp(1.5rem,6vw,2.2rem);line-height:1.1}
+.brand-name .grad{background:linear-gradient(90deg,var(--yellow),var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{color:var(--muted);margin-top:8px;font-size:1rem}
+.badge-teste{display:inline-block;margin-top:12px;background:rgba(255,184,0,.14);border:1.5px solid var(--yellow);color:var(--yellow);font-weight:700;font-size:.82rem;padding:5px 12px;border-radius:999px}
+
+/* ===== Barra de sessão ===== */
+.sessionbar{position:sticky;top:0;z-index:50;background:rgba(8,8,38,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.sessionbar-in{max-width:760px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sessionbar .who{font-weight:700;font-size:.95rem}
+.sessionbar .role{color:var(--muted);font-size:.85rem}
+.btn-sair{margin-left:auto;background:transparent;border:1.5px solid var(--line);color:var(--muted);border-radius:10px;padding:7px 14px;font-weight:600}
+.btn-sair:hover{border-color:var(--orange);color:#fff}
+
+/* ===== Componentes ===== */
+h2.sec{font-family:Montserrat,sans-serif;font-weight:800;font-size:1.25rem;margin:26px 0 12px}
+h3{font-size:1.05rem}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.card.alt{background:var(--card2)}
+.muted{color:var(--muted)} .small{font-size:.88rem}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(155,92,255,.18);color:#cdb4ff;border:1px solid rgba(155,92,255,.5)}
+.tag.teste{background:rgba(255,184,0,.14);color:var(--yellow);border-color:rgba(255,184,0,.55)}
+.tag.verde{background:rgba(0,214,138,.14);color:var(--green);border-color:rgba(0,214,138,.5)}
+.tag.socorro{background:rgba(255,90,106,.16);color:var(--red);border-color:rgba(255,90,106,.55)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:none;border-radius:14px;padding:12px 18px;font-size:1rem;font-weight:700;color:#14142e;background:linear-gradient(90deg,var(--yellow),var(--orange));transition:transform .08s}
+.btn:active{transform:scale(.98)}
+.btn.secundario{background:var(--card2);color:#fff;border:1.5px solid var(--line)}
+.btn.verde{background:linear-gradient(90deg,#00d68a,#00b578);color:#06251a}
+.btn.perigo{background:transparent;color:var(--red);border:1.5px solid rgba(255,90,106,.6)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.mini{width:auto;min-height:42px;padding:8px 16px;font-size:.92rem}
+.field{margin-bottom:12px}
+.field label{display:block;font-weight:600;font-size:.92rem;margin-bottom:6px;color:var(--muted)}
+.field input,.field select,.field textarea{width:100%;min-height:50px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:#fff;padding:11px 14px;outline:none}
+.field textarea{min-height:84px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,106,0,.16)}
+.grid-perfis{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.grid-perfis{grid-template-columns:1fr}}
+.perfil-btn{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:20px 16px;text-align:left;color:#fff;width:100%}
+.perfil-btn:hover{border-color:var(--orange)}
+.perfil-btn .ico{font-size:1.7rem;display:block;margin-bottom:8px}
+.perfil-btn b{font-size:1.08rem;display:block}
+.perfil-btn span{color:var(--muted);font-size:.88rem}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{background:var(--card2);border:1.5px solid var(--line);color:#fff;border-radius:999px;padding:9px 15px;font-weight:600;font-size:.92rem}
+.chip.on{border-color:var(--orange);background:rgba(255,106,0,.16)}
+.prod{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.prod:last-child{border-bottom:none}
+.prod .info{flex:1}
+.prod .preco{font-weight:800;color:var(--yellow);white-space:nowrap}
+.qtd{display:flex;align-items:center;gap:8px}
+.qtd button{width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:var(--card2);color:#fff;font-size:1.15rem;font-weight:800}
+.qtd b{min-width:20px;text-align:center}
+table.split{width:100%;border-collapse:collapse;font-size:.95rem}
+table.split td{padding:7px 4px;border-bottom:1px solid var(--line)}
+table.split td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+table.split tr.total td{border-bottom:none;font-size:1.05rem}
+.timeline{list-style:none;margin:14px 0}
+.timeline li{display:flex;gap:12px;align-items:flex-start;padding:8px 0;color:var(--muted)}
+.timeline li .dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);background:var(--card2);flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:.8rem;color:transparent;margin-top:1px}
+.timeline li.done{color:#fff}
+.timeline li.done .dot{background:var(--green);border-color:var(--green);color:#06251a;font-weight:900}
+.timeline li.atual{color:#fff;font-weight:700}
+.timeline li.atual .dot{border-color:var(--yellow);background:rgba(255,184,0,.18);color:var(--yellow)}
+.codigo-grande{font-family:Montserrat,sans-serif;font-weight:900;font-size:2.2rem;letter-spacing:.35em;text-align:center;background:var(--card2);border:1.5px dashed var(--yellow);border-radius:14px;padding:14px 10px 14px 18px;color:var(--yellow);margin:10px 0}
+.aviso{background:rgba(0,214,138,.1);border:1.5px solid rgba(0,214,138,.45);border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:.94rem}
+.aviso.erro{background:rgba(255,90,106,.1);border-color:rgba(255,90,106,.5)}
+.aviso.info{background:rgba(155,92,255,.1);border-color:rgba(155,92,255,.45)}
+.hidden{display:none!important}
+.rowbtns{display:flex;gap:10px;flex-wrap:wrap}
+.rowbtns .btn{flex:1}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:.95rem}
+.kv:last-child{border-bottom:none}
+.kv b{white-space:nowrap}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:10px 16px 30px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* =====================================================================
+   KOISA DE ⅃Oꓘ☺︎ — Sistema de Pedidos · ETAPA 1 (núcleo, dados de teste)
+   Tudo roda no navegador (localStorage). Sem dinheiro real, sem banco
+   de dados externo. Pagamento real (Mercado Pago) e banco de dados
+   entram nas próximas etapas, conforme o PLANO.md.
+   ===================================================================== */
+var MARCA = "KOISA DE ⅃Oꓘ☺︎";
+var DB_KEY = "koisa_sistema_db_v1";
+var SES_KEY = "koisa_sistema_sessao_v1";
+var DONA_KEY = "koisa_sistema_dona_codigo_v1";
+
+/* ---------- utilidades ---------- */
+function fmt(v){ return "R$ " + Number(v).toFixed(2).replace(".", ","); }
+function soDigitos(s){ return String(s||"").replace(/\D/g,""); }
+function codigoCliente(tel){ var d = soDigitos(tel); return d.slice(-4); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function agora(){ return new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}); }
+
+/* ---------- tabela de frete MOTO (regra fechada dela) ---------- */
+function calcularFrete(loja, cliente){
+  if(loja.cidade !== cliente.cidade) return { valor: 15, regra: "Entre " + loja.cidade + " e " + cliente.cidade + ": R$ 15,00" };
+  var km = loja.distKm;
+  var v = km <= 3 ? 6 : km <= 6 ? 8 : km <= 10 ? 11 : km <= 15 ? 15 : 20;
+  return { valor: v, regra: "Distância de " + String(km).replace(".", ",") + " km: " + fmt(v) };
+}
+
+/* ---------- divisão do dinheiro (regra fechada dela) ----------
+   Comissão dela: 10% sobre os produtos, INTEIRA.
+   Taxa do gateway sai da parte da LOJA (Pix 0,99% · débito 1,99% · crédito 4,98% sobre o total cobrado).
+   Frete: 100% do entregador. Se a loja faz frete grátis (promoção dela), a LOJA cobre o frete.
+   Gorjeta: 100% do entregador. */
+var TAXA_GATEWAY = { pix: 0.0099, debito: 0.0199, credito: 0.0498 };
+var NOME_PAGAMENTO = { pix: "Pix", debito: "Cartão de débito", credito: "Cartão de crédito" };
+function dividir(p){
+  var comissao = +(p.subtotal * 0.10).toFixed(2);
+  var totalCliente = +(p.subtotal + p.freteCliente + p.gorjeta).toFixed(2);
+  var taxaGw = +(totalCliente * (TAXA_GATEWAY[p.pagamento] || 0)).toFixed(2);
+  var freteEntregador = p.freteTabela;
+  var lojaLiquido = +(p.subtotal - comissao - taxaGw - (p.lojaCobreFrete ? freteEntregador : 0)).toFixed(2);
+  return {
+    subtotal: p.subtotal, comissao: comissao, taxaGw: taxaGw,
+    freteTabela: freteEntregador, freteCliente: p.freteCliente,
+    gorjeta: p.gorjeta, totalCliente: totalCliente,
+    entregadorRecebe: +(freteEntregador + p.gorjeta).toFixed(2),
+    lojaLiquido: lojaLiquido, pagamento: p.pagamento
+  };
+}
+
+/* ---------- dados de teste (seed) ---------- */
+function seed(){
+  return {
+    proxPedido: 1001,
+    clientes: [
+      { nome: "Maria Teste", telefone: "(13) 98765-4321", cidade: "Mongaguá" }
+    ],
+    lojas: [
+      { id: "loja1", nome: "Pizzaria Bella Massa", cidade: "Mongaguá", categoria: "Pizzaria", distKm: 2.4, bonusPct: 5, freteGratis: false, aprovada: true,
+        produtos: [
+          { id: "p1", nome: "Pizza Calabresa Grande", preco: 52.90 },
+          { id: "p2", nome: "Pizza Portuguesa Grande", preco: 56.90 },
+          { id: "p3", nome: "Pizza Quatro Queijos Grande", preco: 54.90 },
+          { id: "p4", nome: "Pizza Doce de Chocolate", preco: 38.90 },
+          { id: "p5", nome: "Refrigerante 2 litros", preco: 12.00 },
+          { id: "p6", nome: "Borda Recheada (adicional)", preco: 8.00 }
+        ]},
+      { id: "loja2", nome: "Açaí da Praia", cidade: "Itanhaém", categoria: "Açaí e sobremesas", distKm: 4.8, bonusPct: 10, freteGratis: true, aprovada: true,
+        produtos: [
+          { id: "p7", nome: "Açaí 500 ml (monta do seu jeito)", preco: 24.90 },
+          { id: "p8", nome: "Açaí 700 ml (monta do seu jeito)", preco: 32.90 },
+          { id: "p9", nome: "Açaí com Nutella 500 ml", preco: 36.90 },
+          { id: "p10", nome: "Tigela Açaí Fit", preco: 28.90 },
+          { id: "p11", nome: "Milk-shake de Açaí", preco: 19.90 }
+        ]},
+      { id: "loja3", nome: "Farmácia Vida", cidade: "Mongaguá", categoria: "Farmácia", distKm: 8.2, bonusPct: 0, freteGratis: false, aprovada: true,
+        produtos: [
+          { id: "p12", nome: "Dipirona 500 mg/ml gotas", preco: 14.90 },
+          { id: "p13", nome: "Vitamina C 1 g (20 comprimidos)", preco: 29.90 },
+          { id: "p14", nome: "Protetor Solar FPS 60", preco: 59.90 },
+          { id: "p15", nome: "Álcool 70% 500 ml", preco: 9.90 },
+          { id: "p16", nome: "Termômetro Digital", preco: 24.90 },
+          { id: "p17", nome: "Fralda Geriátrica (pacote)", preco: 49.90 }
+        ]},
+      { id: "loja4", nome: "Sorveteria Pôr do Sol", cidade: "Itanhaém", categoria: "Sorveteria", distKm: 5.5, bonusPct: 5, freteGratis: false, aprovada: false,
+        produtos: [ { id: "p18", nome: "Pote de Sorvete 1,5 L", preco: 34.90 } ]}
+    ],
+    entregadores: [
+      { id: "ent1", nome: "Carlos Moto", telefone: "(13) 90000-1111", veiculo: "Moto", bag: "Bag nº 03", aprovado: true, disponivel: false },
+      { id: "ent2", nome: "Diego Carro", telefone: "(13) 90000-2222", veiculo: "Carro", bag: "Caixa térmica nº 02", aprovado: true, disponivel: false },
+      { id: "ent3", nome: "Rafael Moto", telefone: "(13) 90000-3333", veiculo: "Moto", bag: "—", aprovado: false, disponivel: false }
+    ],
+    pedidos: [],
+    ajudas: [],
+    carrinhos: {} /* telefone do cliente -> { lojaId: {prodId: qtd} } */
+  };
+}
+function loadDB(){
+  try {
+    var raw = localStorage.getItem(DB_KEY);
+    if(raw){ var db = JSON.parse(raw); if(db && db.lojas) return db; }
+  } catch(e){}
+  var db = seed(); saveDB(db); return db;
+}
+function saveDB(db){ try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch(e){} }
+var DB = loadDB();
+
+/* sessão: { papel: 'cliente'|'loja'|'entregador'|'dona', clienteTel, lojaId, entId } */
+function loadSes(){
+  try { var s = JSON.parse(localStorage.getItem(SES_KEY)||"null"); if(s && s.papel) return s; } catch(e){}
+  return null;
+}
+function saveSes(s){
+  if(s) localStorage.setItem(SES_KEY, JSON.stringify(s));
+  else localStorage.removeItem(SES_KEY);
+}
+
+/* ---------- código de acesso da Área da Dona ----------
+   A dona cria um código de 4 dígitos no próprio aparelho. Guardamos só
+   um hash simples dele, numa chave separada dos dados de teste.
+   O código em si nunca é salvo em texto puro nem exibido em tela. */
+function hashCodigo(cod){
+  var s = "koisa-dona::" + cod, h1 = 5381, h2 = 52711, i, c;
+  for(i = 0; i < s.length; i++){ c = s.charCodeAt(i); h1 = ((h1 * 33) ^ c) >>> 0; h2 = ((h2 * 31) + c) >>> 0; }
+  for(i = 0; i < s.length; i++){ c = s.charCodeAt(s.length - 1 - i); h1 = ((h1 * 31) + c) >>> 0; h2 = ((h2 * 33) ^ c) >>> 0; }
+  return h1.toString(16) + "." + h2.toString(16);
+}
+function donaTemCodigo(){ try { return !!localStorage.getItem(DONA_KEY); } catch(e){ return false; } }
+function donaSalvarCodigo(cod){ try { localStorage.setItem(DONA_KEY, hashCodigo(cod)); } catch(e){} }
+function donaConfereCodigo(cod){ try { return localStorage.getItem(DONA_KEY) === hashCodigo(cod); } catch(e){ return false; } }
+function donaApagarCodigo(){ try { localStorage.removeItem(DONA_KEY); } catch(e){} }
+function codigoValido(cod){ return /^\d{4}$/.test(cod || ""); }
+
+var SES = loadSes();
+/* A Área da Dona nunca abre direto por uma sessão salva: a entrada é sempre pelo código. */
+if(SES && SES.papel === "dona"){ SES = null; saveSes(null); }
+var VIEW = { tela: "home", lojaId: null, pedidoId: null, msg: "", msgTipo: "ok" };
+
+function setMsg(txt, tipo){ VIEW.msg = txt || ""; VIEW.msgTipo = tipo || "ok"; }
+function flashHTML(){
+  if(!VIEW.msg) return "";
+  var cls = VIEW.msgTipo === "erro" ? "aviso erro" : (VIEW.msgTipo === "info" ? "aviso info" : "aviso");
+  return '<div class="' + cls + '">' + esc(VIEW.msg) + "</div>";
+}
+function getCliente(tel){ for(var i=0;i<DB.clientes.length;i++) if(DB.clientes[i].telefone === tel) return DB.clientes[i]; return null; }
+function getLoja(id){ for(var i=0;i<DB.lojas.length;i++) if(DB.lojas[i].id === id) return DB.lojas[i]; return null; }
+function getEnt(id){ for(var i=0;i<DB.entregadores.length;i++) if(DB.entregadores[i].id === id) return DB.entregadores[i]; return null; }
+function getPedido(id){ for(var i=0;i<DB.pedidos.length;i++) if(DB.pedidos[i].id === id) return DB.pedidos[i]; return null; }
+function nomeEnt(id){ var e = getEnt(id); return e ? e.nome : "—"; }
+
+var STATUS_TXT = {
+  novo: "Pedido confirmado", preparo: "Em preparo", pronto: "Pronto",
+  saiu: "Saiu para entrega", chegando: "Chegando", entregue: "Entregue", cancelado: "Cancelado"
+};
+
+/* ---------- topo / moldura ---------- */
+function topoHTML(titulo){
+  return '<div class="hero-bg"><div class="aurora-band" aria-hidden="true"></div>' +
+    '<div class="hero"><div class="brand-name">KOISA DE <span class="grad">⅃Oꓘ☺︎</span></div>' +
+    '<div class="sub">' + esc(titulo) + '</div>' +
+    '<div><span class="badge-teste">ETAPA 1 · VERSÃO DE TESTE</span></div></div></div>';
+}
+function sessaoHTML(){
+  if(!SES) return "";
+  var quem = "", papel = "";
+  if(SES.papel === "cliente"){ var c = getCliente(SES.clienteTel); quem = c ? c.nome : "Cliente"; papel = "Área do cliente"; }
+  if(SES.papel === "loja"){ var l = getLoja(SES.lojaId); quem = l ? l.nome : "Loja"; papel = "Área da loja"; }
+  if(SES.papel === "entregador"){ var e = getEnt(SES.entId); quem = e ? e.nome : "Entregador"; papel = "Área do entregador"; }
+  if(SES.papel === "dona"){ quem = "Dona"; papel = "Área da dona"; }
+  return '<div class="sessionbar"><div class="sessionbar-in"><span class="who">' + esc(quem) + '</span>' +
+    '<span class="role">' + papel + '</span>' +
+    '<button class="btn-sair" onclick="sair()">Trocar de perfil</button></div></div>';
+}
+function rodapeHTML(){
+  return "<footer>" + MARCA + " · Delivery de Mongaguá e Itanhaém<br>Etapa 1 do sistema de pedidos — dados fictícios de teste, sem dinheiro real.</footer>";
+}
+function sair(){ SES = null; saveSes(null); VIEW.tela = "home"; VIEW.trocarCodigo = false; setMsg(""); render(); }
+
+/* ---------- render principal ---------- */
+function render(){
+  var app = document.getElementById("app");
+  var html = "";
+  if(!SES){ html = (VIEW.tela === "codigo-dona") ? viewCodigoDona() : viewHome(); }
+  else {
+    html = sessaoHTML();
+    if(SES.papel === "cliente") html += viewCliente();
+    else if(SES.papel === "loja") html += viewLoja();
+    else if(SES.papel === "entregador") html += viewEntregador();
+    else if(SES.papel === "dona") html += viewDona();
+  }
+  html += rodapeHTML();
+  app.innerHTML = html;
+  VIEW.msg = "";
+  window.scrollTo(0,0);
+}
+
+/* ---------- TELA INICIAL ---------- */
+function viewHome(){
+  var chipsClientes = DB.clientes.map(function(c){
+    return '<button class="chip" onclick="entrarCliente(\'' + esc(c.telefone) + '\')">' + esc(c.nome) + " · " + esc(c.telefone) + "</button>";
+  }).join("");
+  var chipsLojas = DB.lojas.filter(function(l){ return l.aprovada; }).map(function(l){
+    return '<button class="chip" onclick="entrarLoja(\'' + l.id + '\')">' + esc(l.nome) + "</button>";
+  }).join("");
+  var chipsEnt = DB.entregadores.filter(function(e){ return e.aprovado; }).map(function(e){
+    return '<button class="chip" onclick="entrarEntregador(\'' + e.id + '\')">' + esc(e.nome) + " (" + esc(e.veiculo) + ")</button>";
+  }).join("");
+  return topoHTML("Sistema de pedidos — faça já o seu pedido nas lojas de Mongaguá e Itanhaém") +
+  '<div class="wrap">' +
+    '<h2 class="sec">Quem está usando agora?</h2>' +
+    '<p class="muted" style="margin-bottom:14px">Escolha um perfil para testar. Nesta etapa o acesso é simulado (sem senha), menos a Área da Dona, que só abre com o código dela: é para andar o pedido de ponta a ponta pelas 4 áreas.</p>' +
+    '<div class="grid-perfis">' +
+      '<div class="card"><h3>🛍️ Cliente</h3><p class="muted small" style="margin:6px 0 10px">Escolhe a loja, monta o pedido, paga na plataforma e acompanha.</p><div class="chips">' + chipsClientes + '</div>' +
+      '<div class="field"><label>Ou entre com nome e telefone de teste</label><input id="novo-cliente-nome" placeholder="Seu nome (teste)"></div>' +
+      '<div class="field"><input id="novo-cliente-tel" placeholder="Telefone (ex.: (13) 98765-4321)" inputmode="tel"></div>' +
+      '<div class="field"><label>Sua cidade</label><select id="novo-cliente-cidade"><option>Mongaguá</option><option>Itanhaém</option></select></div>' +
+      '<button class="btn" onclick="cadastrarCliente()">Entrar como cliente</button></div>' +
+      '<div class="card"><h3>🏪 Loja</h3><p class="muted small" style="margin:6px 0 10px">Recebe o pedido, aceita, prepara e entrega ao entregador com o código de retirada.</p><div class="chips">' + chipsLojas + "</div></div>" +
+      '<div class="card"><h3>🛵 Entregador</h3><p class="muted small" style="margin:6px 0 10px">Fica disponível, aceita entregas e socorros e fecha a entrega com o código do cliente.</p><div class="chips">' + chipsEnt + "</div></div>" +
+      '<div class="card"><h3>👑 Dona</h3><p class="muted small" style="margin:6px 0 10px">Vê todos os pedidos, aprova lojas e entregadores e confere a divisão do dinheiro. Só abre com o código de 4 números da dona.</p>' +
+      '<button class="btn" onclick="entrarDona()">Entrar como dona</button></div>' +
+    "</div>" +
+    '<div class="aviso info">Os dados são fictícios e ficam salvos só neste aparelho/navegador. Para recomeçar do zero, use o botão “Zerar dados de teste” na Área da Dona.</div>' +
+  "</div>";
+}
+function entrarCliente(tel){ SES = { papel: "cliente", clienteTel: tel }; saveSes(SES); VIEW.tela = "lojas"; render(); }
+function cadastrarCliente(){
+  var nome = document.getElementById("novo-cliente-nome").value.trim();
+  var tel = document.getElementById("novo-cliente-tel").value.trim();
+  var cid = document.getElementById("novo-cliente-cidade").value;
+  if(!nome || soDigitos(tel).length < 8){ alert("Preencha nome e um telefone de teste com pelo menos 8 números. Os 4 últimos viram o seu código de recebimento."); return; }
+  var ex = getCliente(tel);
+  if(!ex){ DB.clientes.push({ nome: nome, telefone: tel, cidade: cid }); saveDB(DB); }
+  else { ex.nome = nome; ex.cidade = cid; saveDB(DB); }
+  entrarCliente(tel);
+}
+function entrarLoja(id){ SES = { papel: "loja", lojaId: id }; saveSes(SES); VIEW.tela = "loja"; render(); }
+function entrarEntregador(id){ SES = { papel: "entregador", entId: id }; saveSes(SES); VIEW.tela = "entregador"; render(); }
+/* ---------- entrada da Área da Dona (com código) ---------- */
+function entrarDona(){
+  VIEW.donaModo = donaTemCodigo() ? "entrar" : "criar";
+  VIEW.tela = "codigo-dona";
+  render();
+}
+function voltarCodigoDona(){ VIEW.tela = "home"; setMsg(""); render(); }
+function abrirAreaDona(){ SES = { papel: "dona" }; saveSes(SES); VIEW.tela = "dona"; VIEW.trocarCodigo = false; render(); }
+function confirmarCodigoDona(){
+  if(VIEW.donaModo === "criar"){
+    var n1 = (document.getElementById("dc-novo").value || "").trim();
+    var n2 = (document.getElementById("dc-conf").value || "").trim();
+    if(!codigoValido(n1)){ setMsg("O código precisa ter exatamente 4 números.", "erro"); render(); return; }
+    if(n1 !== n2){ setMsg("Os dois códigos não ficaram iguais. Digite o mesmo código nas duas caixas.", "erro"); render(); return; }
+    donaSalvarCodigo(n1);
+    setMsg("Código criado! Nas próximas vezes, é só digitar ele para entrar na Área da Dona.");
+    abrirAreaDona();
+    return;
+  }
+  var cod = (document.getElementById("dc-cod").value || "").trim();
+  if(!codigoValido(cod)){ setMsg("Digite o seu código de 4 números.", "erro"); render(); return; }
+  if(!donaConfereCodigo(cod)){ setMsg("Código errado. Confira e tente de novo.", "erro"); render(); return; }
+  abrirAreaDona();
+}
+function viewCodigoDona(){
+  var criar = VIEW.donaModo === "criar";
+  var html = topoHTML(criar ? "Área da Dona — crie o seu código de acesso" : "Área da Dona — digite o seu código") +
+  '<div class="wrap">' + flashHTML() +
+  '<div class="card"><h3>👑 Área da Dona</h3>';
+  if(criar){
+    html += '<p class="muted small" style="margin:6px 0 12px">Esta área é só da dona da ' + MARCA + '. Como é o primeiro acesso neste aparelho, crie um código de 4 números: ele fica salvo só neste aparelho/navegador e será pedido nas próximas vezes.</p>' +
+    '<div class="field"><label>Crie o seu código (4 números)</label><input id="dc-novo" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"></div>' +
+    '<div class="field"><label>Digite o mesmo código de novo</label><input id="dc-conf" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"></div>' +
+    '<button class="btn" onclick="confirmarCodigoDona()">Criar código e entrar</button>';
+  } else {
+    html += '<p class="muted small" style="margin:6px 0 12px">Digite o código de 4 números que você criou neste aparelho para entrar.</p>' +
+    '<div class="field"><label>Seu código (4 números)</label><input id="dc-cod" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"></div>' +
+    '<button class="btn" onclick="confirmarCodigoDona()">Entrar</button>';
+  }
+  html += '<div style="height:10px"></div><button class="btn secundario" onclick="voltarCodigoDona()">Voltar</button></div></div>';
+  return html;
+}
+
+/* ================= ÁREA DO CLIENTE ================= */
+function carrinhoDe(tel){ if(!DB.carrinhos[tel]) DB.carrinhos[tel] = {}; return DB.carrinhos[tel]; }
+function itensCarrinho(tel){
+  var car = carrinhoDe(tel), out = [];
+  for(var lojaId in car){
+    var loja = getLoja(lojaId); if(!loja) continue;
+    for(var pid in car[lojaId]){
+      var q = car[lojaId][pid]; if(q <= 0) continue;
+      var prod = null;
+      for(var i=0;i<loja.produtos.length;i++) if(loja.produtos[i].id === pid) prod = loja.produtos[i];
+      if(prod) out.push({ loja: loja, prod: prod, qtd: q });
+    }
+  }
+  return out;
+}
+function mudarQtd(lojaId, pid, delta){
+  var car = carrinhoDe(SES.clienteTel);
+  if(!car[lojaId]) car[lojaId] = {};
+  car[lojaId][pid] = Math.max(0, (car[lojaId][pid]||0) + delta);
+  saveDB(DB); render();
+}
+function viewCliente(){
+  if(VIEW.tela === "loja-detalhe") return viewLojaDetalhe();
+  if(VIEW.tela === "acompanhar") return viewAcompanhar();
+  var c = getCliente(SES.clienteTel);
+  var html = topoHTML("Olá, " + esc(c.nome.split(" ")[0]) + "! Faça já o seu pedido nas lojas de Mongaguá e Itanhaém") +
+  '<div class="wrap">' + flashHTML();
+  /* lojas */
+  html += '<h2 class="sec">Lojas parceiras</h2>';
+  DB.lojas.filter(function(l){ return l.aprovada; }).forEach(function(l){
+    var f = calcularFrete(l, c);
+    html += '<div class="card"><div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap">' +
+      '<div style="flex:1;min-width:200px"><h3>' + esc(l.nome) + ' <span class="tag teste">LOJA DE TESTE</span></h3>' +
+      '<p class="muted small">' + esc(l.categoria) + " · " + esc(l.cidade) + " · " + String(l.distKm).replace(".", ",") + " km de você</p>" +
+      (l.freteGratis ? '<p><span class="tag verde">FRETE GRÁTIS (promoção da loja)</span></p>' : '<p class="muted small">Entrega: ' + fmt(f.valor) + "</p>") +
+      (l.bonusPct > 0 ? '<p class="muted small">Loja com bônus de ' + l.bonusPct + '% nos produtos (vale na sua conta da plataforma).</p>' : "") +
+      '</div><button class="btn mini" onclick="abrirLoja(\'' + l.id + '\')">Ver cardápio</button></div></div>';
+  });
+  /* carrinho */
+  var itens = itensCarrinho(SES.clienteTel);
+  html += '<h2 class="sec">Seu carrinho</h2>';
+  if(!itens.length){
+    html += '<div class="card"><p class="muted">Carrinho vazio. Abra uma loja e toque no + para adicionar produtos.</p></div>';
+  } else {
+    var lojasNoCarrinho = {};
+    itens.forEach(function(it){ lojasNoCarrinho[it.loja.id] = it.loja; });
+    var ids = Object.keys(lojasNoCarrinho);
+    if(ids.length > 1) html += '<div class="aviso erro">Seu carrinho tem produtos de mais de uma loja. Feche um pedido de cada vez: tire os produtos das outras lojas.</div>';
+    var lojaAtual = lojasNoCarrinho[ids[0]];
+    var subtotal = itens.reduce(function(s,it){ return s + it.prod.preco * it.qtd; }, 0);
+    var linhas = itens.map(function(it){
+      return '<div class="kv"><span>' + it.qtd + " × " + esc(it.prod.nome) + '</span><b>' + fmt(it.prod.preco * it.qtd) + "</b></div>";
+    }).join("");
+    var f = calcularFrete(lojaAtual, c);
+    var freteCliente = lojaAtual.freteGratis ? 0 : f.valor;
+    html += '<div class="card"><h3>' + esc(lojaAtual.nome) + ' <span class="tag teste">LOJA DE TESTE</span></h3>' + linhas +
+      '<div class="field" style="margin-top:12px"><label>Como você quer receber?</label>' +
+      '<select id="ck-tipo" onchange="VIEW.tipoEntrega=this.value;render()"><option value="entrega"' + (VIEW.tipoEntrega !== "retirada" ? " selected" : "") + '>Entrega na minha casa</option><option value="retirada"' + (VIEW.tipoEntrega === "retirada" ? " selected" : "") + '>Retirar na loja</option></select></div>' +
+      '<div class="field"><label>Gorjeta para o entregador (opcional, 100% dele)</label>' +
+      '<select id="ck-gorjeta"><option value="0">Sem gorjeta</option><option value="2">R$ 2,00</option><option value="5">R$ 5,00</option><option value="10">R$ 10,00</option></select></div>' +
+      '<div class="field"><label>Pagamento dentro da plataforma (simulado)</label>' +
+      '<select id="ck-pagamento"><option value="pix">Pix</option><option value="debito">Cartão de débito</option><option value="credito">Cartão de crédito</option></select></div>' +
+      '<table class="split"><tr><td>Produtos</td><td>' + fmt(subtotal) + "</td></tr>" +
+      (VIEW.tipoEntrega === "retirada"
+        ? '<tr><td>Entrega</td><td>Retirada na loja</td></tr>'
+        : '<tr><td>Entrega (' + esc(f.regra) + ")" + (lojaAtual.freteGratis ? " — promoção da loja" : "") + "</td><td>" + (lojaAtual.freteGratis ? "Grátis" : fmt(f.valor)) + "</td></tr>") +
+      '<tr class="total"><td>Total (sem a gorjeta)</td><td>' + fmt(subtotal + (VIEW.tipoEntrega === "retirada" ? 0 : freteCliente)) + "</td></tr></table>" +
+      '<p class="muted small" style="margin:8px 0 12px">Você paga antes da entrega, dentro da plataforma. Nada de dinheiro com o entregador.</p>' +
+      '<button class="btn" onclick="fecharPedido()">Fechar pedido e pagar (simulado)</button></div>';
+  }
+  /* meus pedidos */
+  var meus = DB.pedidos.filter(function(p){ return p.clienteTel === SES.clienteTel; });
+  html += '<h2 class="sec">Meus pedidos</h2>';
+  if(!meus.length) html += '<div class="card"><p class="muted">Nenhum pedido ainda.</p></div>';
+  meus.slice().reverse().forEach(function(p){
+    html += '<div class="card"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:180px"><b>Pedido #' + p.numero + "</b> · " + esc(getLoja(p.lojaId).nome) +
+      '<br><span class="muted small">' + esc(STATUS_TXT[p.status]) + " · Total " + fmt(p.divisao.totalCliente + (p.divisao.gorjeta ? 0 : 0)) + "</span></div>" +
+      '<button class="btn mini secundario" onclick="acompanhar(' + p.id + ')">Acompanhar</button></div></div>';
+  });
+  html += "</div>";
+  return html;
+}
+function abrirLoja(id){ VIEW.tela = "loja-detalhe"; VIEW.lojaId = id; render(); }
+function voltarLojas(){ VIEW.tela = "lojas"; render(); }
+function viewLojaDetalhe(){
+  var c = getCliente(SES.clienteTel);
+  var l = getLoja(VIEW.lojaId);
+  var car = carrinhoDe(SES.clienteTel)[l.id] || {};
+  var prods = l.produtos.map(function(p){
+    var q = car[p.id] || 0;
+    return '<div class="prod"><div class="info"><b>' + esc(p.nome) + '</b><br><span class="preco">' + fmt(p.preco) + "</span></div>" +
+      '<div class="qtd"><button onclick="mudarQtd(\'' + l.id + "','" + p.id + '\',-1)">−</button><b>' + q + '</b><button onclick="mudarQtd(\'' + l.id + "','" + p.id + '\',1)">+</button></div></div>';
+  }).join("");
+  return topoHTML(esc(l.nome) + " · " + esc(l.cidade)) +
+  '<div class="wrap">' + flashHTML() +
+  '<button class="btn secundario mini" onclick="voltarLojas()">← Voltar às lojas</button>' +
+  '<div class="card" style="margin-top:14px"><h3>' + esc(l.nome) + ' <span class="tag teste">LOJA DE TESTE</span></h3>' +
+  '<p class="muted small">' + esc(l.categoria) + " · " + esc(l.cidade) + (l.freteGratis ? ' · <span class="tag verde">FRETE GRÁTIS</span>' : "") + "</p>" + prods + "</div>" +
+  '<button class="btn" onclick="voltarLojas()">Ver carrinho e fechar pedido</button></div>';
+}
+function fecharPedido(){
+  var c = getCliente(SES.clienteTel);
+  var itens = itensCarrinho(SES.clienteTel);
+  if(!itens.length){ alert("Seu carrinho está vazio."); return; }
+  var loja = itens[0].loja;
+  var outra = itens.some(function(it){ return it.loja.id !== loja.id; });
+  if(outra){ alert("Feche um pedido por loja: tire os produtos das outras lojas do carrinho."); return; }
+  var tipo = document.getElementById("ck-tipo").value;
+  var gorjeta = parseFloat(document.getElementById("ck-gorjeta").value) || 0;
+  var pagamento = document.getElementById("ck-pagamento").value;
+  var subtotal = +itens.reduce(function(s,it){ return s + it.prod.preco * it.qtd; }, 0).toFixed(2);
+  var f = calcularFrete(loja, c);
+  var freteTabela = tipo === "retirada" ? 0 : f.valor;
+  var freteCliente = loja.freteGratis ? 0 : freteTabela;
+  var lojaCobreFrete = tipo === "entrega" && loja.freteGratis;
+  var div = dividir({ subtotal: subtotal, freteTabela: freteTabela, freteCliente: freteCliente, gorjeta: gorjeta, pagamento: pagamento, lojaCobreFrete: lojaCobreFrete });
+  var id = "ped" + Date.now();
+  var pedido = {
+    id: id, numero: DB.proxPedido++, lojaId: loja.id, clienteTel: c.telefone, clienteNome: c.nome,
+    tipo: tipo, pagamento: pagamento, status: "novo", socorro: false, jaRetirado: false,
+    itens: itens.map(function(it){ return { nome: it.prod.nome, preco: it.prod.preco, qtd: it.qtd }; }),
+    divisao: div, freteRegra: f.regra, entregadorId: null, codigoRetirada: null,
+    fotoSaida: false, fotoChegada: false, criadoAs: agora(), historico: ["Pedido feito e pago (simulado) às " + agora()]
+  };
+  DB.pedidos.push(pedido);
+  DB.carrinhos[SES.clienteTel] = {};
+  saveDB(DB);
+  VIEW.pedidoId = id; VIEW.tela = "acompanhar";
+  setMsg("Pedido #" + pedido.numero + " confirmado! Pagamento simulado aprovado. Seu código de recebimento é " + codigoCliente(c.telefone) + " — mostre os 4 números ao entregador (ou na loja, se for retirar).");
+  render();
+}
+function acompanhar(id){ VIEW.pedidoId = id; VIEW.tela = "acompanhar"; render(); }
+function viewAcompanhar(){
+  var p = getPedido(VIEW.pedidoId);
+  if(!p){ VIEW.tela = "lojas"; return viewCliente(); }
+  var c = getCliente(SES.clienteTel);
+  var loja = getLoja(p.lojaId);
+  var passosEntrega = ["novo","preparo","pronto","saiu","chegando","entregue"];
+  var passosRetirada = ["novo","preparo","pronto","entregue"];
+  var rotulos = { novo: "Pedido confirmado", preparo: "Em preparo na loja", pronto: "Pronto", saiu: "Saiu para entrega", chegando: "Entregador chegando", entregue: p.tipo === "retirada" ? "Retirado na loja" : "Entregue" };
+  var passos = p.tipo === "retirada" ? passosRetirada : passosEntrega;
+  var idx = passos.indexOf(p.status);
+  var lis = passos.map(function(s, i){
+    var cls = i < idx || p.status === "entregue" && i <= idx ? "done" : (i === idx ? "atual" : "");
+    if(p.status === "entregue") cls = "done";
+    return '<li class="' + cls + '"><span class="dot">✓</span><span>' + rotulos[s] + (s === "pronto" && p.tipo === "entrega" ? " — aguardando o entregador" : "") + "</span></li>";
+  }).join("");
+  var itens = p.itens.map(function(it){ return '<div class="kv"><span>' + it.qtd + " × " + esc(it.nome) + "</span><b>" + fmt(it.preco * it.qtd) + "</b></div>"; }).join("");
+  var html = topoHTML("Acompanhando o pedido #" + p.numero) +
+  '<div class="wrap">' + flashHTML() +
+  '<button class="btn secundario mini" onclick="voltarLojas()">← Voltar</button>' +
+  '<div class="card" style="margin-top:14px"><h3>' + esc(loja.nome) + '</h3><p class="muted small">Status: <b style="color:#fff">' + esc(STATUS_TXT[p.status]) + "</b>" +
+  (p.entregadorId ? "<br>Entregador: " + esc(nomeEnt(p.entregadorId)) : "") +
+  (p.socorro && p.status !== "entregue" ? '<br><span class="tag socorro">SOCORRO EM ANDAMENTO</span> Outro entregador vai assumir esta entrega.' : "") + "</p>" +
+  '<ul class="timeline">' + lis + "</ul>" + itens +
+  '<table class="split"><tr><td>Produtos</td><td>' + fmt(p.divisao.subtotal) + '</td></tr>' +
+  '<tr><td>Entrega</td><td>' + (p.tipo === "retirada" ? "Retirada na loja" : (p.divisao.freteCliente === 0 ? "Grátis (promoção da loja)" : fmt(p.divisao.freteCliente))) + '</td></tr>' +
+  (p.divisao.gorjeta ? '<tr><td>Gorjeta do entregador</td><td>' + fmt(p.divisao.gorjeta) + "</td></tr>" : "") +
+  '<tr class="total"><td>Total pago (simulado)</td><td>' + fmt(p.divisao.totalCliente) + "</td></tr></table></div>" +
+  '<div class="card alt"><h3>Seu código de recebimento</h3><p class="muted small">' +
+  (p.tipo === "retirada" ? "Mostre estes 4 números na loja para retirar o seu pedido:" : "Fale estes 4 números ao entregador na sua porta. A entrega só fecha com esse código:") +
+  '</p><div class="codigo-grande">' + codigoCliente(c.telefone) + "</div>" +
+  '<p class="muted small">São os 4 últimos dígitos do seu celular cadastrado (' + esc(c.telefone) + ").</p></div>" +
+  '<div class="card"><h3>Algum problema com o pedido?</h3><p class="muted small" style="margin:6px 0 10px">Pedido quebrado, errado ou que não chegou: fale aqui dentro da plataforma. A dona é avisada e o caso é decidido pelas fotos e pelos registros do pedido.</p>' +
+  '<div class="field"><label>O que aconteceu?</label><select id="ajuda-tipo"><option>Pedido quebrado / danificado</option><option>Pedido errado ou faltando item</option><option>Pedido não chegou</option><option>Outro problema</option></select></div>' +
+  '<div class="field"><textarea id="ajuda-txt" placeholder="Conte o que aconteceu..."></textarea></div>' +
+  '<button class="btn secundario" onclick="registrarFotoAjuda()">📷 Anexar foto do problema (simulado)</button>' +
+  '<div style="height:10px"></div>' +
+  '<button class="btn perigo" onclick="enviarAjuda(' + "'" + p.id + "'" + ')">Preciso de ajuda — enviar</button></div>' +
+  "</div>";
+  return html;
+}
+var ajudaFotoAnexada = false;
+function registrarFotoAjuda(){ ajudaFotoAnexada = true; alert("Foto registrada (simulada). No sistema real, a foto é tirada dentro da plataforma, com hora e local gravados."); }
+function enviarAjuda(pedidoId){
+  var tipo = document.getElementById("ajuda-tipo").value;
+  var txt = document.getElementById("ajuda-txt").value.trim();
+  DB.ajudas.push({ pedidoId: pedidoId, tipo: tipo, texto: txt, foto: ajudaFotoAnexada, clienteNome: SES ? getCliente(SES.clienteTel).nome : "", as: agora() });
+  ajudaFotoAnexada = false;
+  saveDB(DB);
+  setMsg("Pedido de ajuda enviado dentro da plataforma. A dona foi avisada e vai analisar o caso com as fotos e os registros do pedido.");
+  render();
+}
+
+/* ================= ÁREA DA LOJA ================= */
+function viewLoja(){
+  var l = getLoja(SES.lojaId);
+  var pedidos = DB.pedidos.filter(function(p){ return p.lojaId === l.id; });
+  var html = topoHTML("Painel da loja — pedidos, acerto e a divisão do dinheiro") +
+  '<div class="wrap">' + flashHTML() +
+  '<div class="card"><h3>' + esc(l.nome) + ' <span class="tag teste">LOJA DE TESTE</span></h3>' +
+  '<p class="muted small">' + esc(l.categoria) + " · " + esc(l.cidade) +
+  (l.bonusPct > 0 ? " · Bônus para o cliente: " + l.bonusPct + "% dos produtos (reservado no pedido que gera o bônus)" : " · Sem bônus ativo") +
+  (l.freteGratis ? ' · <span class="tag verde">FRETE GRÁTIS</span> nesta loja a entrega é promoção sua: você cobre a taxa do entregador' : "") + "</p></div>";
+  html += '<h2 class="sec">Pedidos</h2>';
+  if(!pedidos.length) html += '<div class="card"><p class="muted">Nenhum pedido ainda. Quando um cliente pedir, o pedido aparece aqui.</p></div>';
+  pedidos.slice().reverse().forEach(function(p){
+    var itens = p.itens.map(function(it){ return '<div class="kv"><span>' + it.qtd + " × " + esc(it.nome) + "</span><b>" + fmt(it.preco * it.qtd) + "</b></div>"; }).join("");
+    var acoes = "";
+    if(p.status === "novo"){
+      acoes = '<div class="rowbtns"><button class="btn" onclick="lojaAceitar(\'' + p.id + '\')">Aceitar pedido</button></div>';
+    } else if(p.status === "preparo"){
+      acoes = '<div class="rowbtns"><button class="btn" onclick="lojaPronto(\'' + p.id + '\')">Marcar como pronto</button></div>';
+    } else if(p.status === "pronto" || p.status === "saiu" || p.status === "chegando"){
+      acoes = '<div class="kv"><span>Código de retirada (mostre ao entregador)</span><b style="font-size:1.2rem;color:var(--yellow);letter-spacing:.2em">' + (p.codigoRetirada || "—") + "</b></div>" +
+        (p.fotoSaida
+          ? '<p class="muted small">✓ Foto da saída registrada — o pedido saiu da loja fotografado, com hora gravada.</p>'
+          : '<p class="muted small">Na retirada, fotografe o pedido dentro da plataforma (foto do momento, junto do código de retirada). O entregador confirma “recebi assim”.</p><div class="rowbtns"><button class="btn secundario" onclick="lojaFotoSaida(\'' + p.id + '\')">📷 Registrar foto da saída (simulado)</button></div>') +
+        (p.tipo === "retirada" && p.status === "pronto"
+          ? '<div style="height:10px"></div><div class="field"><label>Retirada na loja: digite os 4 dígitos que o cliente mostrar</label><input id="ret-' + p.id + '" inputmode="numeric" maxlength="4" placeholder="4 dígitos do celular do cliente"></div><div class="rowbtns"><button class="btn verde" onclick="lojaConfirmarRetirada(\'' + p.id + '\')">Confirmar retirada</button></div>'
+          : "");
+    }
+    html += '<div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>Pedido #' + p.numero + "</b>" +
+      '<span class="tag">' + esc(STATUS_TXT[p.status]) + "</span>" +
+      (p.tipo === "retirada" ? '<span class="tag">RETIRADA NA LOJA</span>' : '<span class="tag">ENTREGA</span>') +
+      (p.socorro ? '<span class="tag socorro">SOCORRO</span>' : "") + "</div>" +
+      '<p class="muted small" style="margin:6px 0">Cliente: ' + esc(p.clienteNome) + " · " + esc(NOME_PAGAMENTO[p.pagamento]) + " · feito às " + esc(p.criadoAs) + "</p>" +
+      itens + acoes + "</div>";
+  });
+  /* acerto */
+  var entregues = pedidos.filter(function(p){ return p.status === "entregue"; });
+  var totLoja = entregues.reduce(function(s,p){ return s + p.divisao.lojaLiquido; }, 0);
+  var totProdutos = entregues.reduce(function(s,p){ return s + p.divisao.subtotal; }, 0);
+  html += '<h2 class="sec">Seu acerto (pedidos entregues)</h2><div class="card">' +
+    '<div class="kv"><span>Vendas em produtos</span><b>' + fmt(totProdutos) + '</b></div>' +
+    '<div class="kv"><span>Você recebe (já sem a comissão de 10% e sem a taxa do pagamento)</span><b style="color:var(--green)">' + fmt(totLoja) + '</b></div>' +
+    '<p class="muted small" style="margin-top:8px">Lembrando: cadastro grátis e 3 meses sem mensalidade. Depois, vale o <b>mínimo de R$ 24,90</b>: se a comissão do mês ficar abaixo disso, você só completa a diferença; mês sem venda, você paga zero. A taxa do pagamento (Pix 0,99%) sai da sua parte, como nos outros aplicativos — a comissão da plataforma é de 10%, inteira.</p></div>';
+  html += "</div>";
+  return html;
+}
+function lojaAceitar(id){ var p = getPedido(id); p.status = "preparo"; p.historico.push("Loja aceitou às " + agora()); saveDB(DB); setMsg("Pedido #" + p.numero + " aceito e em preparo."); render(); }
+function lojaPronto(id){
+  var p = getPedido(id);
+  p.status = "pronto";
+  p.codigoRetirada = String(Math.floor(1000 + Math.random() * 9000));
+  p.historico.push("Pedido pronto às " + agora() + " · código de retirada gerado");
+  saveDB(DB); setMsg("Pedido #" + p.numero + " pronto! Código de retirada: " + p.codigoRetirada + " (novo a cada pedido)."); render();
+}
+function lojaFotoSaida(id){ var p = getPedido(id); p.fotoSaida = true; p.historico.push("Foto da saída registrada às " + agora()); saveDB(DB); setMsg("Foto da saída registrada no pedido #" + p.numero + "."); render(); }
+function lojaConfirmarRetirada(id){
+  var p = getPedido(id);
+  var digitado = soDigitos(document.getElementById("ret-" + id).value);
+  if(digitado !== codigoCliente(p.clienteTel)){ setMsg("Código não confere com o celular cadastrado do cliente. Confira os 4 últimos dígitos e tente de novo.", "erro"); render(); return; }
+  if(!p.fotoSaida){ setMsg("Antes de liberar, registre a foto da saída do pedido.", "erro"); render(); return; }
+  p.status = "entregue"; p.historico.push("Retirada confirmada na loja às " + agora());
+  saveDB(DB); setMsg("Retirada do pedido #" + p.numero + " confirmada. Obrigado!"); render();
+}
+
+/* ================= ÁREA DO ENTREGADOR ================= */
+function viewEntregador(){
+  var e = getEnt(SES.entId);
+  var html = topoHTML("Entregas do dia — receba até às 10h do dia seguinte") +
+  '<div class="wrap">' + flashHTML() +
+  '<div class="card"><h3>' + esc(e.nome) + ' <span class="tag teste">ENTREGADOR DE TESTE</span></h3>' +
+  '<p class="muted small">' + esc(e.veiculo) + " · " + esc(e.bag) + " · " + esc(e.telefone) + "</p>" +
+  '<div style="height:10px"></div>' +
+  (e.disponivel
+    ? '<button class="btn secundario" onclick="alternarDisponivel()">🟢 Você está DISPONÍVEL — tocar para ficar indisponível</button>'
+    : '<button class="btn verde" onclick="alternarDisponivel()">Ficar disponível para entregas</button>') + "</div>";
+  var meuAtivo = DB.pedidos.filter(function(p){ return p.entregadorId === e.id && (p.status === "pronto" || p.status === "saiu" || p.status === "chegando"); })[0];
+  if(meuAtivo){
+    var p = meuAtivo, loja = getLoja(p.lojaId);
+    html += '<h2 class="sec">Sua entrega atual</h2><div class="card">' +
+      '<b>Pedido #' + p.numero + "</b> · " + esc(loja.nome) + " (" + esc(loja.cidade) + ")" +
+      (p.socorro ? ' <span class="tag socorro">SOCORRO</span>' : "") +
+      '<p class="muted small" style="margin:6px 0">Cliente: ' + esc(p.clienteNome) + " · Taxa desta entrega: <b style='color:#fff'>" + fmt(p.divisao.freteTabela) + "</b>" + (p.divisao.gorjeta ? " + gorjeta " + fmt(p.divisao.gorjeta) : "") + "</p>" +
+      p.itens.map(function(it){ return '<div class="kv"><span>' + it.qtd + " × " + esc(it.nome) + "</span><b>" + fmt(it.preco * it.qtd) + "</b></div>"; }).join("");
+    if(p.status === "pronto" && !p.jaRetirado){
+      html += '<div class="kv" style="margin-top:8px"><span>Código de retirada — confira na loja</span><b style="font-size:1.2rem;color:var(--yellow);letter-spacing:.2em">' + (p.codigoRetirada || "—") + "</b></div>" +
+      '<div class="field" style="margin-top:10px"><label>Digite o código de retirada que a loja mostrar</label><input id="codret" inputmode="numeric" maxlength="4" placeholder="4 dígitos"></div>' +
+      (p.fotoSaida
+        ? '<p class="muted small">✓ A loja registrou a foto da saída. Ao pegar a sacola, você confirma que recebeu assim.</p>'
+        : '<p class="muted small">Aguardando a loja registrar a foto da saída do pedido.</p>') +
+      '<div class="rowbtns"><button class="btn" onclick="entConfirmarRetirada(\'' + p.id + '\')">Confirmar retirada — recebi assim</button></div>';
+    }
+    if(p.status === "pronto" && p.jaRetirado){
+      html += '<p class="muted small" style="margin-top:8px">Você socorreu este pedido e já está com ele em mãos (o entregador anterior ficou junto do pedido até você chegar).</p>' +
+      '<div class="rowbtns"><button class="btn" onclick="entSairEntrega(\'' + p.id + '\')">Sair para a entrega</button></div>';
+    }
+    if(p.status === "saiu"){
+      html += '<div style="height:10px"></div><div class="rowbtns"><button class="btn" onclick="entChegando(\'' + p.id + '\')">Avisar que estou chegando</button></div>';
+    }
+    if(p.status === "saiu" || p.status === "chegando"){
+      html += '<div class="field" style="margin-top:12px"><label>Na porta, peça ao cliente os 4 últimos dígitos do celular cadastrado dele e digite aqui</label><input id="codcli" inputmode="numeric" maxlength="4" placeholder="4 dígitos do cliente"></div>' +
+      '<div class="rowbtns"><button class="btn verde" onclick="entConfirmarEntrega(\'' + p.id + '\')">Confirmar entrega com o código</button></div>' +
+      '<p class="muted small" style="margin-top:8px">Se o pedido ficar na porta, portaria ou recepção, a foto da chegada é obrigatória (foto do pacote no local, nunca da pessoa).</p>' +
+      '<div class="rowbtns"><button class="btn secundario" onclick="entFotoChegada(\'' + p.id + '\')">📷 Registrar foto da chegada (simulado)</button></div>';
+    }
+    html += '<div style="height:10px"></div><div class="rowbtns"><button class="btn perigo" onclick="entProblema(\'' + p.id + '\')">Problema na entrega (socorro)</button></div>' +
+      '<p class="muted small" style="margin-top:6px">Quebrou o veículo ou teve um imprevisto? Toque aqui: o pedido volta para a lista como SOCORRO e outro entregador assume. A taxa vai para quem socorrer — e você não é punido por avisar.</p></div>';
+  }
+  html += '<h2 class="sec">Pedidos esperando entregador</h2>';
+  var livres = DB.pedidos.filter(function(p){ return p.tipo === "entrega" && p.status === "pronto" && !p.entregadorId; });
+  if(!e.disponivel) html += '<div class="aviso info">Fique disponível para ver e aceitar pedidos.</div>';
+  if(!livres.length) html += '<div class="card"><p class="muted">Nenhum pedido esperando no momento.</p></div>';
+  livres.forEach(function(p){
+    var loja = getLoja(p.lojaId);
+    html += '<div class="card"><b>Pedido #' + p.numero + "</b> · " + esc(loja.nome) + " (" + esc(loja.cidade) + ")" +
+      (p.socorro ? ' <span class="tag socorro">SOCORRO — outro entregador assumiu e não conseguiu continuar</span>' : "") +
+      '<p class="muted small" style="margin:6px 0">Taxa para você: <b style="color:#fff">' + fmt(p.divisao.freteTabela) + "</b> (" + esc(p.freteRegra) + ")" + (p.divisao.gorjeta ? " + gorjeta " + fmt(p.divisao.gorjeta) : "") + "</p>" +
+      '<div class="rowbtns"><button class="btn" ' + (e.disponivel && !meuAtivo ? "" : "disabled") + ' onclick="entAceitar(\'' + p.id + '\')">Aceitar ' + (p.socorro ? "socorro" : "entrega") + "</button></div></div>";
+  });
+  var feitos = DB.pedidos.filter(function(p){ return p.entregadorId === e.id && p.status === "entregue"; });
+  var ganho = feitos.reduce(function(s,p){ return s + p.divisao.entregadorRecebe; }, 0);
+  html += '<h2 class="sec">Seus ganhos de hoje</h2><div class="card">' +
+    '<div class="kv"><span>Entregas concluídas</span><b>' + feitos.length + '</b></div>' +
+    '<div class="kv"><span>Total a receber (taxas + gorjetas)</span><b style="color:var(--green)">' + fmt(ganho) + '</b></div>' +
+    '<p class="muted small" style="margin-top:8px">A plataforma paga as suas taxas até às <b>10h da manhã do dia seguinte</b>. O turno da noite fecha às 4h. Sua bag é numerada e emprestada com termo — o acerto final, quando você parar, só fecha com a devolução da bag.</p></div>';
+  html += "</div>";
+  return html;
+}
+function alternarDisponivel(){ var e = getEnt(SES.entId); e.disponivel = !e.disponivel; saveDB(DB); render(); }
+function entAceitar(id){
+  var p = getPedido(id); var e = getEnt(SES.entId);
+  p.entregadorId = e.id; p.historico.push(e.nome + " aceitou " + (p.socorro ? "o socorro" : "a entrega") + " às " + agora());
+  saveDB(DB); setMsg("Você aceitou o pedido #" + p.numero + ". Vá até a loja e confira o código de retirada."); render();
+}
+function entConfirmarRetirada(id){
+  var p = getPedido(id);
+  var digitado = soDigitos(document.getElementById("codret").value);
+  if(digitado !== p.codigoRetirada){ setMsg("Código de retirada não confere. Peça à loja para mostrar o código do pedido e tente de novo.", "erro"); render(); return; }
+  if(!p.fotoSaida){ setMsg("A loja ainda não registrou a foto da saída. Espere ela registrar para confirmar a retirada.", "erro"); render(); return; }
+  p.status = "saiu"; p.jaRetirado = true; p.historico.push("Retirada confirmada com código + foto da saída às " + agora());
+  saveDB(DB); setMsg("Retirada confirmada! Pedido #" + p.numero + " saiu para entrega."); render();
+}
+function entSairEntrega(id){ var p = getPedido(id); p.status = "saiu"; p.historico.push("Socorrista saiu para a entrega às " + agora()); saveDB(DB); render(); }
+function entChegando(id){ var p = getPedido(id); p.status = "chegando"; p.historico.push("Entregador chegando às " + agora()); saveDB(DB); setMsg("Cliente avisado: pedido #" + p.numero + " está chegando."); render(); }
+function entFotoChegada(id){ var p = getPedido(id); p.fotoChegada = true; p.historico.push("Foto da chegada registrada às " + agora()); saveDB(DB); setMsg("Foto da chegada registrada no pedido #" + p.numero + "."); render(); }
+function entConfirmarEntrega(id){
+  var p = getPedido(id);
+  var digitado = soDigitos(document.getElementById("codcli").value);
+  if(digitado !== codigoCliente(p.clienteTel)){ setMsg("Código do cliente não confere. Peça os 4 últimos dígitos do celular cadastrado dele e tente de novo — a entrega só fecha com o código certo.", "erro"); render(); return; }
+  p.status = "entregue"; p.historico.push("Entrega confirmada com o código do cliente às " + agora());
+  saveDB(DB); setMsg("Entrega do pedido #" + p.numero + " concluída! A taxa entra nos seus ganhos de hoje."); render();
+}
+function entProblema(id){
+  var p = getPedido(id); var e = getEnt(SES.entId);
+  p.historico.push(e.nome + " pediu socorro às " + agora() + (p.jaRetirado ? " (já tinha retirado o pedido)" : " (antes da retirada)"));
+  p.entregadorId = null; p.socorro = true; p.status = "pronto";
+  saveDB(DB); setMsg("Socorro acionado no pedido #" + p.numero + ". Ele voltou para a lista marcado como SOCORRO. Se você já retirou o pedido, fique junto dele até o socorrista chegar.", "info"); render();
+}
+
+/* ================= ÁREA DA DONA ================= */
+function viewDona(){
+  var html = topoHTML("Visão geral da plataforma — pedidos, aprovações e a sua comissão") +
+  '<div class="wrap">' + flashHTML();
+  var pendLojas = DB.lojas.filter(function(l){ return !l.aprovada; });
+  var pendEnt = DB.entregadores.filter(function(e){ return !e.aprovado; });
+  html += '<h2 class="sec">Aprovações pendentes</h2>';
+  if(!pendLojas.length && !pendEnt.length) html += '<div class="card"><p class="muted">Nenhuma aprovação pendente.</p></div>';
+  pendLojas.forEach(function(l){
+    html += '<div class="card"><b>Loja:</b> ' + esc(l.nome) + ' <span class="tag teste">CADASTRO DE TESTE</span><p class="muted small">' + esc(l.categoria) + " · " + esc(l.cidade) + '</p><div class="rowbtns"><button class="btn verde" onclick="aprovarLoja(\'' + l.id + '\')">Aprovar loja</button><button class="btn perigo" onclick="recusarLoja(\'' + l.id + '\')">Recusar</button></div></div>';
+  });
+  pendEnt.forEach(function(e){
+    html += '<div class="card"><b>Entregador:</b> ' + esc(e.nome) + ' <span class="tag teste">CADASTRO DE TESTE</span><p class="muted small">' + esc(e.veiculo) + " · " + esc(e.telefone) + '</p><div class="rowbtns"><button class="btn verde" onclick="aprovarEnt(\'' + e.id + '\')">Aprovar entregador</button><button class="btn perigo" onclick="recusarEnt(\'' + e.id + '\')">Recusar</button></div></div>';
+  });
+  html += '<h2 class="sec">Todos os pedidos e a divisão do dinheiro</h2>';
+  if(!DB.pedidos.length) html += '<div class="card"><p class="muted">Nenhum pedido ainda. Faça um pedido de teste na Área do Cliente.</p></div>';
+  var totalComissao = 0;
+  DB.pedidos.slice().reverse().forEach(function(p){
+    var d = p.divisao, loja = getLoja(p.lojaId);
+    if(p.status === "entregue") totalComissao += d.comissao;
+    html += '<div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>Pedido #' + p.numero + "</b>" +
+      '<span class="tag">' + esc(STATUS_TXT[p.status]) + "</span>" + (p.socorro ? '<span class="tag socorro">SOCORRO</span>' : "") + "</div>" +
+      '<p class="muted small" style="margin:6px 0">' + esc(loja.nome) + " → " + esc(p.clienteNome) +
+      (p.entregadorId ? " · Entregador: " + esc(nomeEnt(p.entregadorId)) : "") +
+      " · " + esc(NOME_PAGAMENTO[p.pagamento]) + " · " + (p.tipo === "retirada" ? "Retirada na loja" : "Entrega") + "</p>" +
+      '<table class="split">' +
+      '<tr><td>Total pago pelo cliente (produtos + entrega + gorjeta)</td><td>' + fmt(d.totalCliente) + "</td></tr>" +
+      '<tr><td>Sua comissão (10% dos produtos, inteira)</td><td style="color:var(--yellow)">' + fmt(d.comissao) + "</td></tr>" +
+      '<tr><td>Taxa do gateway (' + (d.pagamento === "pix" ? "Pix 0,99%" : d.pagamento === "debito" ? "Débito 1,99%" : "Crédito 4,98%") + ') — sai da parte da loja</td><td>' + fmt(d.taxaGw) + "</td></tr>" +
+      '<tr><td>Entregador recebe (frete' + (d.gorjeta ? " + gorjeta" : "") + ')</td><td>' + fmt(d.entregadorRecebe) + "</td></tr>" +
+      '<tr><td>Loja recebe (líquido)</td><td>' + fmt(d.lojaLiquido) + "</td></tr></table>" +
+      '<p class="muted small" style="margin-top:6px">' + esc(p.historico.join(" · ")) + "</p></div>";
+  });
+  html += '<div class="card alt"><div class="kv"><span><b>Sua comissão acumulada (pedidos entregues)</b></span><b style="color:var(--yellow);font-size:1.15rem">' + fmt(totalComissao) + "</b></div>" +
+    '<p class="muted small" style="margin-top:6px">No sistema real, esse dinheiro cai na conta PJ do Mercado Pago e a divisão é calculada sozinha a cada pedido, como nesta tela.</p></div>';
+  if(DB.ajudas.length){
+    html += '<h2 class="sec">Pedidos de ajuda dos clientes</h2>';
+    DB.ajudas.slice().reverse().forEach(function(a){
+      var p = getPedido(a.pedidoId);
+      html += '<div class="card"><b>' + esc(a.tipo) + '</b><p class="muted small">Pedido #' + (p ? p.numero : "?") + " · " + esc(a.clienteNome) + " · às " + esc(a.as) + (a.foto ? " · com foto anexada" : "") + "</p>" +
+        (a.texto ? '<p style="margin-top:6px">“' + esc(a.texto) + "”</p>" : "") +
+        '<p class="muted small" style="margin-top:6px">Decida pela culpa com as provas do pedido (foto da saída × foto da chegada, códigos e horários) e com direito de defesa de quem for acusado — sem estorno automático contra a loja.</p></div>';
+    });
+  }
+  html += '<h2 class="sec">Código de acesso</h2><div class="card"><p class="muted small" style="margin-bottom:10px">A Área da Dona só abre com o seu código de 4 números, criado por você e salvo só neste aparelho/navegador.</p>';
+  if(VIEW.trocarCodigo){
+    html += '<div class="field"><label>Código atual</label><input id="tc-atual" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"></div>' +
+    '<div class="field"><label>Novo código (4 números)</label><input id="tc-novo" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"></div>' +
+    '<div class="field"><label>Digite o novo código de novo</label><input id="tc-conf" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"></div>' +
+    '<div class="rowbtns"><button class="btn verde" onclick="confirmarTrocaCodigo()">Salvar novo código</button><button class="btn secundario" onclick="cancelarTrocaCodigo()">Cancelar</button></div>';
+  } else {
+    html += '<button class="btn secundario" onclick="mostrarTrocaCodigo()">Trocar código da Dona</button>';
+  }
+  html += '</div>';
+  html += '<h2 class="sec">Dados de teste</h2><div class="card"><p class="muted small" style="margin-bottom:10px">Apaga todos os pedidos, ajudas e cadastros de teste e volta ao começo. Também apaga o código da Dona salvo neste aparelho — no próximo acesso você cria um código novo.</p>' +
+    '<button class="btn perigo" onclick="zerarTudo()">Zerar dados de teste</button></div>';
+  html += "</div>";
+  return html;
+}
+function aprovarLoja(id){ getLoja(id).aprovada = true; saveDB(DB); setMsg("Loja aprovada! Ela já aparece para os clientes."); render(); }
+function recusarLoja(id){ DB.lojas = DB.lojas.filter(function(l){ return l.id !== id; }); saveDB(DB); setMsg("Cadastro de loja recusado e removido.", "info"); render(); }
+function aprovarEnt(id){ var e = getEnt(id); e.aprovado = true; if(e.bag === "—") e.bag = "Bag nº 07"; saveDB(DB); setMsg("Entregador aprovado! Bag numerada vinculada ao cadastro dele."); render(); }
+function recusarEnt(id){ DB.entregadores = DB.entregadores.filter(function(e){ return e.id !== id; }); saveDB(DB); setMsg("Cadastro de entregador recusado e removido.", "info"); render(); }
+function mostrarTrocaCodigo(){ VIEW.trocarCodigo = true; render(); }
+function cancelarTrocaCodigo(){ VIEW.trocarCodigo = false; render(); }
+function confirmarTrocaCodigo(){
+  var atual = (document.getElementById("tc-atual").value || "").trim();
+  var n1 = (document.getElementById("tc-novo").value || "").trim();
+  var n2 = (document.getElementById("tc-conf").value || "").trim();
+  if(donaTemCodigo() && !donaConfereCodigo(atual)){ setMsg("O código atual está errado. Nada foi trocado.", "erro"); render(); return; }
+  if(!codigoValido(n1)){ setMsg("O novo código precisa ter exatamente 4 números.", "erro"); render(); return; }
+  if(n1 !== n2){ setMsg("Os dois códigos novos não ficaram iguais. Digite o mesmo código nas duas caixas.", "erro"); render(); return; }
+  donaSalvarCodigo(n1);
+  VIEW.trocarCodigo = false;
+  setMsg("Código da Dona trocado! Na próxima entrada, use o código novo.");
+  render();
+}
+function zerarTudo(){
+  if(!confirm("Apagar todos os dados de teste e recomeçar do zero? Isso também apaga o código da Dona — no próximo acesso você cria um código novo.")) return;
+  localStorage.removeItem(DB_KEY); donaApagarCodigo(); DB = loadDB(); SES = null; saveSes(null); VIEW.tela = "home"; VIEW.trocarCodigo = false; render();
+}
+
+/* ---------- início ---------- */
+render();
+</script>
+</body>
+</html>
