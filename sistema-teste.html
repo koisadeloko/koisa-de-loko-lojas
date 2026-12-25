@@ -121,6 +121,18 @@ table.split tr.total td{border-bottom:none;font-size:1.05rem}
 .kv>span{min-width:0}
 .kv b{white-space:nowrap;flex:0 0 auto}
 footer{text-align:center;color:var(--muted);font-size:.85rem;padding:10px 16px 30px}
+.bannerbox{position:relative;border-radius:16px;overflow:hidden;margin-bottom:6px;border:1px solid rgba(255,184,0,.5);min-height:124px;background:#0a0a2e}
+.bslide{position:absolute;inset:0;padding:16px 18px;display:none;flex-direction:column;justify-content:center;cursor:pointer;background:radial-gradient(420px 170px at 12% -40%,rgba(0,214,138,.38),transparent 60%),radial-gradient(420px 170px at 88% -40%,rgba(150,90,255,.38),transparent 60%),linear-gradient(135deg,#141442,#080826)}
+.bslide.on{display:flex}
+.bslide-cupom{align-items:center;text-align:center;cursor:default}
+.btag{color:var(--yellow);font-weight:800;font-size:.78rem;letter-spacing:.05em}
+.btitulo{font-size:1.55rem;font-weight:900;color:#fff;line-height:1.15;margin:3px 0}
+.bslide-cupom .btitulo{color:var(--yellow);font-size:2rem}
+.bsub{color:#cfd2ff;font-size:.92rem}
+.bcta{margin-top:8px;color:var(--yellow);font-weight:700;font-size:.92rem}
+.bdots{position:absolute;bottom:9px;right:12px;display:flex;gap:5px;z-index:2}
+.bdot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.35)}
+.bdot.on{background:var(--yellow)}
 </style>
 </head>
 <body>
@@ -323,6 +335,11 @@ function render(){
   VIEW.msg = "";
   window.scrollTo(0,0);
   if(acompanharTimer){ clearInterval(acompanharTimer); acompanharTimer = null; }
+  if(bannerTimer){ clearInterval(bannerTimer); bannerTimer = null; }
+  if(SES && SES.papel === "cliente" && VIEW.tela !== "acompanhar" && VIEW.tela !== "loja-detalhe"){
+    bannerIdx = 0;
+    bannerTimer = setInterval(girarBanner, 4000);
+  }
   if(SES && SES.papel === "cliente" && VIEW.tela === "acompanhar" && VIEW.pedidoId){
     acompanharTimer = setInterval(function(){
       var antes = (getPedido(VIEW.pedidoId) || {}).status;
@@ -462,15 +479,33 @@ function rotuloDia(offset, data){
   if(offset === 1) return "Amanhã";
   return data.toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" });
 }
-function cartaoDestaque(l, c, titulo){
-  var f = calcularFrete(l, c);
-  return '<div class="card" style="border-color:rgba(255,184,0,.65)">' +
-    '<div style="background:rgba(255,184,0,.18);color:var(--yellow);font-weight:800;text-align:center;padding:7px 10px;border-radius:10px;margin-bottom:10px;letter-spacing:.04em">' + titulo + '</div>' +
-    '<div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:200px"><h3>' + esc(l.nome) + ' <span class="tag teste">LOJA DE TESTE</span></h3>' +
-    '<p class="muted small">' + esc(l.categoria) + " · " + esc(l.cidade) + " · " + String(l.distKm).replace(".", ",") + " km de você</p>" +
-    (l.freteGratis ? '<p><span class="tag verde">FRETE GRÁTIS (promoção da loja)</span></p>' : '<p class="muted small">Entrega: ' + fmt(f.valor) + "</p>") +
-    (l.bonusPct > 0 ? '<p class="muted small">Loja com bônus de ' + l.bonusPct + '% nos produtos (vale na sua conta da plataforma).</p>' : "") +
-    '</div><button class="btn mini" onclick="abrirLoja(\'' + l.id + '\')">Ver cardápio</button></div></div>';
+function bannerDestaqueHTML(c){
+  var slides = [{ tipo: "cupom" }];
+  var dest = lojaDestaqueDoDia();
+  if(dest) slides.push({ tipo: "loja", loja: dest, titulo: "⭐ LOJA EM DESTAQUE DO DIA" });
+  DB.lojas.filter(function(l){ return l.aprovada && DB.destaquesPagos[l.id] === hojeStr() && (!dest || l.id !== dest.id); }).forEach(function(l){
+    slides.push({ tipo: "loja", loja: l, titulo: "⭐ LOJA EM DESTAQUE" });
+  });
+  var inner = slides.map(function(s, i){
+    if(s.tipo === "cupom")
+      return '<div class="bslide bslide-cupom' + (i === 0 ? " on" : "") + '"><div class="btitulo">R$ 10 OFF</div><div class="bsub">na sua primeira compra · em pedidos acima de R$ 35</div></div>';
+    var l = s.loja, f = calcularFrete(l, c);
+    return '<div class="bslide' + (i === 0 ? " on" : "") + '" onclick="abrirLoja(\'' + l.id + '\')"><div class="btag">' + s.titulo + '</div><div class="btitulo">' + esc(l.nome) + '</div><div class="bsub">' + esc(l.categoria) + " · " + esc(l.cidade) + (l.freteGratis ? " · FRETE GRÁTIS (promoção da loja)" : " · entrega " + fmt(f.valor)) + '</div><div class="bcta">Toque para ver o cardápio →</div></div>';
+  }).join("");
+  var dots = slides.map(function(s, i){ return '<span class="bdot' + (i === 0 ? " on" : "") + '"></span>'; }).join("");
+  return '<div class="bannerbox" id="bannerbox">' + inner + '<div class="bdots">' + dots + "</div></div>";
+}
+var bannerTimer = null, bannerIdx = 0;
+function girarBanner(){
+  var box = document.getElementById("bannerbox");
+  if(!box) return;
+  var slides = box.querySelectorAll(".bslide"), dots = box.querySelectorAll(".bdot");
+  if(slides.length < 2) return;
+  slides[bannerIdx % slides.length].classList.remove("on");
+  if(dots[bannerIdx % slides.length]) dots[bannerIdx % slides.length].classList.remove("on");
+  bannerIdx++;
+  slides[bannerIdx % slides.length].classList.add("on");
+  if(dots[bannerIdx % slides.length]) dots[bannerIdx % slides.length].classList.add("on");
 }
 function viewCliente(){
   if(VIEW.tela === "loja-detalhe") return viewLojaDetalhe();
@@ -478,13 +513,8 @@ function viewCliente(){
   var c = getCliente(SES.clienteTel);
   var html = topoHTML("Olá, " + esc(c.nome.split(" ")[0]) + "! Faça já o seu pedido nas lojas de Mongaguá e Itanhaém") +
   '<div class="wrap">' + flashHTML();
-  /* destaque do dia: roda entre todas as lojas, sem repetir, até todas terem o seu dia */
-  var dest = lojaDestaqueDoDia();
-  if(dest) html += cartaoDestaque(dest, c, "⭐ LOJA EM DESTAQUE DO DIA");
-  /* destaques pagos (R$ 9,90 o dia): aparecem junto com a loja do dia */
-  DB.lojas.filter(function(l){ return l.aprovada && DB.destaquesPagos[l.id] === hojeStr() && (!dest || l.id !== dest.id); }).forEach(function(l){
-    html += cartaoDestaque(l, c, "⭐ LOJA EM DESTAQUE");
-  });
+  /* banner do topo: cupom da plataforma + destaque do dia (rodízio sem repetir) + destaques pagos de R$ 9,90, girando sozinhos */
+  html += bannerDestaqueHTML(c);
   /* lojas */
   html += '<h2 class="sec">Lojas parceiras</h2>';
   DB.lojas.filter(function(l){ return l.aprovada; }).forEach(function(l){
