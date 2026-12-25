@@ -437,12 +437,30 @@ function mudarQtd(lojaId, pid, delta){
   car[lojaId][pid] = Math.max(0, (car[lojaId][pid]||0) + delta);
   saveDB(DB); render();
 }
+function lojaDestaqueDoDia(){
+  var aprovadas = DB.lojas.filter(function(l){ return l.aprovada; });
+  if(!aprovadas.length) return null;
+  var diaNum = Math.floor(Date.now() / 86400000);
+  return aprovadas[diaNum % aprovadas.length];
+}
 function viewCliente(){
   if(VIEW.tela === "loja-detalhe") return viewLojaDetalhe();
   if(VIEW.tela === "acompanhar") return viewAcompanhar();
   var c = getCliente(SES.clienteTel);
   var html = topoHTML("Olá, " + esc(c.nome.split(" ")[0]) + "! Faça já o seu pedido nas lojas de Mongaguá e Itanhaém") +
   '<div class="wrap">' + flashHTML();
+  /* destaque do dia: roda entre todas as lojas, sem repetir, até todas terem o seu dia */
+  var dest = lojaDestaqueDoDia();
+  if(dest){
+    var fd = calcularFrete(dest, c);
+    html += '<div class="card" style="border-color:rgba(255,184,0,.65)">' +
+      '<div style="background:rgba(255,184,0,.18);color:var(--yellow);font-weight:800;text-align:center;padding:7px 10px;border-radius:10px;margin-bottom:10px;letter-spacing:.04em">⭐ LOJA EM DESTAQUE DO DIA</div>' +
+      '<div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:200px"><h3>' + esc(dest.nome) + ' <span class="tag teste">LOJA DE TESTE</span></h3>' +
+      '<p class="muted small">' + esc(dest.categoria) + " · " + esc(dest.cidade) + " · " + String(dest.distKm).replace(".", ",") + " km de você</p>" +
+      (dest.freteGratis ? '<p><span class="tag verde">FRETE GRÁTIS (promoção da loja)</span></p>' : '<p class="muted small">Entrega: ' + fmt(fd.valor) + "</p>") +
+      (dest.bonusPct > 0 ? '<p class="muted small">Loja com bônus de ' + dest.bonusPct + '% nos produtos (vale na sua conta da plataforma).</p>' : "") +
+      '</div><button class="btn mini" onclick="abrirLoja(\'' + dest.id + '\')">Ver cardápio</button></div></div>';
+  }
   /* lojas */
   html += '<h2 class="sec">Lojas parceiras</h2>';
   DB.lojas.filter(function(l){ return l.aprovada; }).forEach(function(l){
@@ -647,6 +665,9 @@ function viewLoja(){
   '<p class="muted small">' + esc(l.categoria) + " · " + esc(l.cidade) +
   (l.bonusPct > 0 ? " · Bônus para o cliente: " + l.bonusPct + "% dos produtos (reservado no pedido que gera o bônus)" : " · Sem bônus ativo") +
   (l.freteGratis ? ' · <span class="tag verde">FRETE GRÁTIS</span> nesta loja a entrega é promoção sua: você cobre a taxa do entregador' : "") + "</p></div>";
+  var destLoja = lojaDestaqueDoDia();
+  if(destLoja && destLoja.id === l.id)
+    html += '<div class="card" style="border-color:rgba(255,184,0,.65)"><div style="background:rgba(255,184,0,.18);color:var(--yellow);font-weight:800;text-align:center;padding:7px 10px;border-radius:10px;letter-spacing:.04em">⭐ HOJE SUA LOJA É O DESTAQUE DO DIA</div><p class="muted small" style="margin-top:8px">Sua loja está no topo da área do cliente hoje, para todos verem. O destaque roda entre todas as lojas cadastradas, sem repetir, até todas terem o seu dia.</p></div>';
   html += '<h2 class="sec">Pedidos</h2>';
   if(!pedidos.length) html += '<div class="card"><p class="muted">Nenhum pedido ainda. Quando um cliente pedir, o pedido aparece aqui.</p></div>';
   pedidos.slice().reverse().forEach(function(p){
