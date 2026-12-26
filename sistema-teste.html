@@ -792,14 +792,23 @@ function viewAcompanhar(){
   '<div class="card"><h3>Algum problema com o pedido?</h3><p class="muted small" style="margin:6px 0 10px">Pedido quebrado, errado ou que não chegou: fale aqui dentro da plataforma. A ' + MARCA + ' é avisada e o caso é decidido pelas fotos e pelos registros do pedido.</p>' +
   '<div class="field"><label>O que aconteceu?</label><select id="ajuda-tipo"><option>Pedido quebrado / danificado</option><option>Pedido errado ou faltando item</option><option>Pedido não chegou</option><option>Outro problema</option></select></div>' +
   '<div class="field"><textarea id="ajuda-txt" placeholder="Conte o que aconteceu..."></textarea></div>' +
-  '<button class="btn secundario" onclick="registrarFotoAjuda()">📷 Anexar foto do problema (simulado)</button>' +
+  '<button class="btn secundario" onclick="registrarFotoAjuda()">' + (ajudaFotoAnexada ? '📷 Foto registrada ✓ (simulada)' : '📷 Anexar foto do problema (simulado)') + '</button>' +
   '<div style="height:10px"></div>' +
   '<button class="btn perigo" onclick="enviarAjuda(' + "'" + p.id + "'" + ')">Preciso de ajuda — enviar</button></div>' +
   "</div>";
   return html;
 }
 var ajudaFotoAnexada = false;
-function registrarFotoAjuda(){ ajudaFotoAnexada = true; alert("Foto registrada (simulada). No sistema real, a foto é tirada dentro da plataforma, com hora e local gravados."); }
+function registrarFotoAjuda(){
+  var elT = document.getElementById("ajuda-tipo"), elX = document.getElementById("ajuda-txt");
+  var tipoAntes = elT ? elT.value : "", txtAntes = elX ? elX.value : "";
+  ajudaFotoAnexada = true;
+  alert("Foto registrada (simulada). No sistema real, a foto é tirada dentro da plataforma, com hora e local gravados.");
+  render();
+  var elT2 = document.getElementById("ajuda-tipo"), elX2 = document.getElementById("ajuda-txt");
+  if(elT2 && tipoAntes) elT2.value = tipoAntes;
+  if(elX2) elX2.value = txtAntes;
+}
 function enviarAjuda(pedidoId){
   var tipo = document.getElementById("ajuda-tipo").value;
   var txt = document.getElementById("ajuda-txt").value.trim();
