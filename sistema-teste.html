@@ -345,7 +345,7 @@ function sessaoHTML(){
   if(SES.papel === "cliente"){ var c = getCliente(SES.clienteTel); quem = c ? c.nome : "Cliente"; papel = "Área do cliente"; }
   if(SES.papel === "loja"){ var l = getLoja(SES.lojaId); quem = l ? l.nome : "Loja"; papel = "Área da loja"; }
   if(SES.papel === "entregador"){ var e = getEnt(SES.entId); quem = e ? e.nome : "Entregador"; papel = "Área do entregador"; }
-  if(SES.papel === "dona"){ quem = "Dona"; papel = "Área da dona"; }
+  if(SES.papel === "dona"){ quem = MARCA; papel = "Área da plataforma"; }
   return '<div class="sessionbar"><div class="sessionbar-in"><span class="who">' + esc(quem) + '</span>' +
     '<span class="role">' + papel + '</span>' +
     '<button class="btn-sair" onclick="sair()">Trocar de perfil</button></div></div>';
@@ -402,7 +402,7 @@ function viewHome(){
   return topoHTML("Sistema de pedidos — faça já o seu pedido nas lojas de Mongaguá e Itanhaém") +
   '<div class="wrap">' +
     '<h2 class="sec">Quem está usando agora?</h2>' +
-    '<p class="muted" style="margin-bottom:14px">Escolha um perfil para testar. Nesta etapa o acesso é simulado (sem senha), menos a Área da Dona, que só abre com o código dela: é para andar o pedido de ponta a ponta pelas 4 áreas.</p>' +
+    '<p class="muted" style="margin-bottom:14px">Escolha um perfil para testar. Nesta etapa o acesso é simulado (sem senha), menos a área da ' + MARCA + ', que só abre com o código dela: é para andar o pedido de ponta a ponta pelas 4 áreas.</p>' +
     '<div class="grid-perfis">' +
       '<div class="card"><h3>🛍️ Cliente</h3><p class="muted small" style="margin:6px 0 10px">Escolhe a loja, monta o pedido, paga na plataforma e acompanha.</p><div class="chips">' + chipsClientes + '</div>' +
       '<div class="field"><label>Ou entre com nome e telefone de teste</label><input id="novo-cliente-nome" placeholder="Seu nome (teste)"></div>' +
@@ -411,10 +411,10 @@ function viewHome(){
       '<button class="btn" onclick="cadastrarCliente()">Entrar como cliente</button></div>' +
       '<div class="card"><h3>🏪 Loja</h3><p class="muted small" style="margin:6px 0 10px">Recebe o pedido, aceita, prepara e entrega ao entregador com o código de retirada.</p><div class="chips">' + chipsLojas + "</div></div>" +
       '<div class="card"><h3>🛵 Entregador</h3><p class="muted small" style="margin:6px 0 10px">Fica disponível, aceita entregas e socorros e fecha a entrega com o código do cliente.</p><div class="chips">' + chipsEnt + "</div></div>" +
-      '<div class="card"><h3>👑 Dona</h3><p class="muted small" style="margin:6px 0 10px">Vê todos os pedidos, aprova lojas e entregadores e confere a divisão do dinheiro. Só abre com o código de 4 números da dona.</p>' +
-      '<button class="btn" onclick="entrarDona()">Entrar como dona</button></div>' +
+      '<div class="card"><h3>👑 ' + MARCA + '</h3><p class="muted small" style="margin:6px 0 10px">Vê todos os pedidos, aprova lojas e entregadores e confere a divisão do dinheiro. Só abre com o código de 4 números.</p>' +
+      '<button class="btn" onclick="entrarDona()">Entrar com o código</button></div>' +
     "</div>" +
-    '<div class="aviso info">Os dados são fictícios e ficam salvos só neste aparelho/navegador. Para recomeçar do zero, use o botão “Zerar dados de teste” na Área da Dona.</div>' +
+    '<div class="aviso info">Os dados são fictícios e ficam salvos só neste aparelho/navegador. Para recomeçar do zero, use o botão “Zerar dados de teste” na área da ' + MARCA + '.</div>' +
   "</div>";
 }
 function entrarCliente(tel){ SES = { papel: "cliente", clienteTel: tel }; saveSes(SES); VIEW.tela = "lojas"; render(); }
@@ -445,7 +445,7 @@ function confirmarCodigoDona(){
     if(!codigoValido(n1)){ setMsg("O código precisa ter exatamente 4 números.", "erro"); render(); return; }
     if(n1 !== n2){ setMsg("Os dois códigos não ficaram iguais. Digite o mesmo código nas duas caixas.", "erro"); render(); return; }
     donaSalvarCodigo(n1);
-    setMsg("Código criado! Nas próximas vezes, é só digitar ele para entrar na Área da Dona.");
+    setMsg("Código criado! Nas próximas vezes, é só digitar ele para entrar na área da " + MARCA + ".");
     abrirAreaDona();
     return;
   }
@@ -456,11 +456,11 @@ function confirmarCodigoDona(){
 }
 function viewCodigoDona(){
   var criar = VIEW.donaModo === "criar";
-  var html = topoHTML(criar ? "Área da Dona — crie o seu código de acesso" : "Área da Dona — digite o seu código") +
+  var html = topoHTML(criar ? MARCA + " — crie o seu código de acesso" : MARCA + " — digite o seu código") +
   '<div class="wrap">' + flashHTML() +
-  '<div class="card"><h3>👑 Área da Dona</h3>';
+  '<div class="card"><h3>👑 ' + MARCA + '</h3>';
   if(criar){
-    html += '<p class="muted small" style="margin:6px 0 12px">Esta área é só da dona da ' + MARCA + '. Como é o primeiro acesso neste aparelho, crie um código de 4 números: ele fica salvo só neste aparelho/navegador e será pedido nas próximas vezes.</p>' +
+    html += '<p class="muted small" style="margin:6px 0 12px">Esta é a área de comando da ' + MARCA + '. Como é o primeiro acesso neste aparelho, crie um código de 4 números: ele fica salvo só neste aparelho/navegador e será pedido nas próximas vezes.</p>' +
     '<div class="field"><label>Crie o seu código (4 números)</label><input id="dc-novo" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"></div>' +
     '<div class="field"><label>Digite o mesmo código de novo</label><input id="dc-conf" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"></div>' +
     '<button class="btn" onclick="confirmarCodigoDona()">Criar código e entrar</button>';
@@ -789,7 +789,7 @@ function viewAcompanhar(){
   (p.tipo === "retirada" ? "Mostre estes 4 números na loja para retirar o seu pedido:" : "Fale estes 4 números ao entregador na sua porta. A entrega só fecha com esse código:") +
   '</p><div class="codigo-grande">' + codigoCliente(c.telefone) + "</div>" +
   '<p class="muted small">São os 4 últimos dígitos do seu celular cadastrado (' + esc(c.telefone) + ").</p></div>" +
-  '<div class="card"><h3>Algum problema com o pedido?</h3><p class="muted small" style="margin:6px 0 10px">Pedido quebrado, errado ou que não chegou: fale aqui dentro da plataforma. A dona é avisada e o caso é decidido pelas fotos e pelos registros do pedido.</p>' +
+  '<div class="card"><h3>Algum problema com o pedido?</h3><p class="muted small" style="margin:6px 0 10px">Pedido quebrado, errado ou que não chegou: fale aqui dentro da plataforma. A ' + MARCA + ' é avisada e o caso é decidido pelas fotos e pelos registros do pedido.</p>' +
   '<div class="field"><label>O que aconteceu?</label><select id="ajuda-tipo"><option>Pedido quebrado / danificado</option><option>Pedido errado ou faltando item</option><option>Pedido não chegou</option><option>Outro problema</option></select></div>' +
   '<div class="field"><textarea id="ajuda-txt" placeholder="Conte o que aconteceu..."></textarea></div>' +
   '<button class="btn secundario" onclick="registrarFotoAjuda()">📷 Anexar foto do problema (simulado)</button>' +
@@ -806,7 +806,7 @@ function enviarAjuda(pedidoId){
   DB.ajudas.push({ pedidoId: pedidoId, tipo: tipo, texto: txt, foto: ajudaFotoAnexada, clienteNome: SES ? getCliente(SES.clienteTel).nome : "", as: agora() });
   ajudaFotoAnexada = false;
   saveDB(DB);
-  setMsg("Pedido de ajuda enviado dentro da plataforma. A dona foi avisada e vai analisar o caso com as fotos e os registros do pedido.");
+  setMsg("Pedido de ajuda enviado dentro da plataforma. A " + MARCA + " foi avisada e vai analisar o caso com as fotos e os registros do pedido.");
   render();
 }
 
@@ -1029,17 +1029,17 @@ function viewDona(){
         '<p class="muted small" style="margin-top:6px">Decida pela culpa com as provas do pedido (foto da saída × foto da chegada, códigos e horários) e com direito de defesa de quem for acusado — sem estorno automático contra a loja.</p></div>';
     });
   }
-  html += '<h2 class="sec">Código de acesso</h2><div class="card"><p class="muted small" style="margin-bottom:10px">A Área da Dona só abre com o seu código de 4 números, criado por você e salvo só neste aparelho/navegador.</p>';
+  html += '<h2 class="sec">Código de acesso</h2><div class="card"><p class="muted small" style="margin-bottom:10px">A área da ' + MARCA + ' só abre com o seu código de 4 números, criado por você e salvo só neste aparelho/navegador.</p>';
   if(VIEW.trocarCodigo){
     html += '<div class="field"><label>Código atual</label><input id="tc-atual" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"></div>' +
     '<div class="field"><label>Novo código (4 números)</label><input id="tc-novo" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"></div>' +
     '<div class="field"><label>Digite o novo código de novo</label><input id="tc-conf" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"></div>' +
     '<div class="rowbtns"><button class="btn verde" onclick="confirmarTrocaCodigo()">Salvar novo código</button><button class="btn secundario" onclick="cancelarTrocaCodigo()">Cancelar</button></div>';
   } else {
-    html += '<button class="btn secundario" onclick="mostrarTrocaCodigo()">Trocar código da Dona</button>';
+    html += '<button class="btn secundario" onclick="mostrarTrocaCodigo()">Trocar o código de acesso</button>';
   }
   html += '</div>';
-  html += '<h2 class="sec">Dados de teste</h2><div class="card"><p class="muted small" style="margin-bottom:10px">Apaga todos os pedidos, ajudas e cadastros de teste e volta ao começo. Também apaga o código da Dona salvo neste aparelho — no próximo acesso você cria um código novo.</p>' +
+  html += '<h2 class="sec">Dados de teste</h2><div class="card"><p class="muted small" style="margin-bottom:10px">Apaga todos os pedidos, ajudas e cadastros de teste e volta ao começo. Também apaga o código de acesso salvo neste aparelho — no próximo acesso você cria um código novo.</p>' +
     '<button class="btn perigo" onclick="zerarTudo()">Zerar dados de teste</button></div>';
   html += "</div>";
   return html;
@@ -1059,11 +1059,11 @@ function confirmarTrocaCodigo(){
   if(n1 !== n2){ setMsg("Os dois códigos novos não ficaram iguais. Digite o mesmo código nas duas caixas.", "erro"); render(); return; }
   donaSalvarCodigo(n1);
   VIEW.trocarCodigo = false;
-  setMsg("Código da Dona trocado! Na próxima entrada, use o código novo.");
+  setMsg("Código de acesso trocado! Na próxima entrada, use o código novo.");
   render();
 }
 function zerarTudo(){
-  if(!confirm("Apagar todos os dados de teste e recomeçar do zero? Isso também apaga o código da Dona — no próximo acesso você cria um código novo.")) return;
+  if(!confirm("Apagar todos os dados de teste e recomeçar do zero? Isso também apaga o código de acesso — no próximo acesso você cria um código novo.")) return;
   localStorage.removeItem(DB_KEY); donaApagarCodigo(); DB = loadDB(); SES = null; saveSes(null); VIEW.tela = "home"; VIEW.trocarCodigo = false; render();
 }
 
