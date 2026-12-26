@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /sistema-teste
+
+Sitemap: https://koisa-de-loko-lojas-one.vercel.app/sitemap.xml
