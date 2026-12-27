@@ -1160,9 +1160,13 @@ function viewLoja(){
   var entregues = pedidos.filter(function(p){ return p.status === "entregue"; });
   var totLoja = entregues.reduce(function(s,p){ return s + p.divisao.lojaLiquido; }, 0);
   var totProdutos = entregues.reduce(function(s,p){ return s + p.divisao.subtotal; }, 0);
+  var totComissao = entregues.reduce(function(s,p){ return s + p.divisao.comissao; }, 0);
+  var totTaxa = entregues.reduce(function(s,p){ return s + p.divisao.taxaGw; }, 0);
   html += '<h2 class="sec">Seu acerto (pedidos entregues)</h2><div class="card">' +
     '<div class="kv"><span>Vendas em produtos</span><b>' + fmt(totProdutos) + '</b></div>' +
-    '<div class="kv"><span>Você recebe (já sem a comissão de 10% e sem a taxa do pagamento)</span><b style="color:var(--green)">' + fmt(totLoja) + '</b></div>' +
+    '<div class="kv"><span>Comissão da plataforma (10%)</span><b>− ' + fmt(totComissao) + '</b></div>' +
+    '<div class="kv"><span>Taxa do pagamento</span><b>− ' + fmt(totTaxa) + '</b></div>' +
+    '<div class="kv"><span>Você recebe</span><b style="color:var(--green)">' + fmt(totLoja) + '</b></div>' +
     '<p class="muted small" style="margin-top:8px">A plataforma paga o seu acerto <b>até às 10h do dia seguinte</b>, via Pix — também em fim de semana e feriado.</p>' +
     '<p class="muted small" style="margin-top:8px">Lembrando: cadastro grátis e 3 meses sem mensalidade. Depois, vale o <b>mínimo de R$ 24,90</b>: se a comissão do mês ficar abaixo disso, você só completa a diferença; mês sem venda, você paga zero. A taxa do pagamento (Pix 0,99%) sai da sua parte, como nos outros aplicativos — a comissão da plataforma é de 10%, inteira.</p></div>';
   html += "</div>";
