@@ -262,6 +262,7 @@ function saveCarrinhos(){ try { localStorage.setItem(CARRINHO_KEY, JSON.stringif
 /* sessão: { papel, userId, perfil, clienteTel, lojaId, entId } — vem do Supabase Auth */
 var SES = null;
 var VIEW = { tela: "home", lojaId: null, pedidoId: null, msg: "", msgTipo: "ok" };
+var MFA = { fase: "ok", factorId: null, challengeId: null, qr: "", secret: "" };
 
 function setMsg(txt, tipo){ VIEW.msg = txt || ""; VIEW.msgTipo = tipo || "ok"; }
 function flashHTML(){
@@ -530,9 +531,98 @@ async function entrarCom(email, senha){
   SES = ses;
   VIEW.tela = SES.papel === "cliente" ? "lojas" : SES.papel;
   ultimaAssinatura = "";
+  await prepararMfaDona();
+  if(SES.papel === "dona" && MFA.fase !== "ok"){
+    setMsg("Senha aceita. Agora confirme a verificação em duas etapas.", "info");
+    render();
+    return;
+  }
   await recarregar();
   setMsg("Você entrou como " + SES.perfil.nome + ".");
   render();
+}
+/* ---------- verificação em duas etapas (só a área da plataforma/dona) ---------- */
+async function prepararMfaDona(){
+  MFA = { fase: "ok", factorId: null, challengeId: null, qr: "", secret: "" };
+  if(!SES || SES.papel !== "dona" || !ligado()) return;
+  try {
+    var aal = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+    if(aal.error) throw aal.error;
+    if(aal.data && aal.data.currentLevel === "aal2"){ MFA.fase = "ok"; return; }
+    var lf = await sb.auth.mfa.listFactors();
+    if(lf.error) throw lf.error;
+    var totp = (lf.data && lf.data.totp) || [];
+    var verificado = null, i;
+    for(i = 0; i < totp.length; i++){ if(totp[i].status === "verified"){ verificado = totp[i]; break; } }
+    if(verificado){
+      var ch = await sb.auth.mfa.challenge({ factorId: verificado.id });
+      if(ch.error) throw ch.error;
+      MFA.fase = "desafio"; MFA.factorId = verificado.id; MFA.challengeId = ch.data.id;
+    } else {
+      for(i = 0; i < totp.length; i++){ try { await sb.auth.mfa.unenroll({ factorId: totp[i].id }); } catch(e){} }
+      var en = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "Plataforma KOISA" });
+      if(en.error) throw en.error;
+      var ch2 = await sb.auth.mfa.challenge({ factorId: en.data.id });
+      if(ch2.error) throw ch2.error;
+      MFA.fase = "ativar"; MFA.factorId = en.data.id; MFA.challengeId = ch2.data.id;
+      MFA.qr = en.data.totp.qr_code; MFA.secret = en.data.totp.secret;
+    }
+  } catch(e){
+    MFA.fase = "erro";
+  }
+}
+async function mfaConfirmar(){
+  var el = document.getElementById("mfa-codigo");
+  var codigo = (el ? el.value : "").replace(/\D/g, "");
+  if(codigo.length !== 6){ setMsg("Digite os 6 números do código do aplicativo autenticador.", "erro"); render(); return; }
+  setMsg("Conferindo o código…", "info"); render();
+  var r = await sb.auth.mfa.verify({ factorId: MFA.factorId, challengeId: MFA.challengeId, code: codigo });
+  if(r.error){
+    var ch = await sb.auth.mfa.challenge({ factorId: MFA.factorId });
+    if(!ch.error) MFA.challengeId = ch.data.id;
+    setMsg("Código não conferiu. Veja o código atual no aplicativo e tente de novo.", "erro"); render(); return;
+  }
+  MFA.fase = "ok"; MFA.challengeId = null; MFA.qr = ""; MFA.secret = "";
+  await recarregar();
+  setMsg("Verificação concluída. Você está na área da plataforma.");
+  render();
+}
+async function mfaTentarDeNovo(){
+  await prepararMfaDona();
+  render();
+}
+async function mfaDesativar(){
+  try {
+    var lf = await sb.auth.mfa.listFactors();
+    var totp = (lf.data && lf.data.totp) || [];
+    for(var i = 0; i < totp.length; i++){ await sb.auth.mfa.unenroll({ factorId: totp[i].id }); }
+    setMsg("Verificação em duas etapas desativada. Ela será pedida de novo, para ativar, no próximo acesso à área da plataforma.", "info");
+  } catch(e){
+    setMsg("Não consegui desativar agora. Tente de novo.", "erro");
+  }
+  render();
+}
+function viewMfa(){
+  var h = '<div class="wrap">' + flashHTML();
+  if(MFA.fase === "ativar"){
+    h += '<h2 class="sec">Ative a verificação em duas etapas</h2><div class="card">' +
+      '<p class="muted small">A sua área passa a pedir, além da senha, um código de 6 números de um aplicativo autenticador (Google Authenticator, Microsoft Authenticator ou similar) instalado no seu celular. O código muda a cada 30 segundos.</p>' +
+      '<p class="muted small" style="margin-top:10px">1. Abra o aplicativo autenticador e leia este QR Code:</p>' +
+      '<div style="background:#fff;border-radius:12px;padding:14px;margin:12px auto;max-width:230px;text-align:center">' + MFA.qr + '</div>' +
+      '<p class="muted small">Não conseguiu ler o QR Code? Adicione pela chave: <b style="color:#fff;word-break:break-all">' + esc(MFA.secret) + '</b></p>' +
+      '<div class="field" style="margin-top:12px"><label>2. Digite o código de 6 números que o aplicativo mostrar</label><input id="mfa-codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></div>' +
+      '<div class="rowbtns"><button class="btn" onclick="mfaConfirmar()">Ativar e entrar</button><button class="btn secundario" onclick="sair()">Sair</button></div></div>';
+  } else if(MFA.fase === "desafio"){
+    h += '<h2 class="sec">Verificação em duas etapas</h2><div class="card">' +
+      '<p class="muted small">Digite o código de 6 números do seu aplicativo autenticador para abrir a área da plataforma.</p>' +
+      '<div class="field" style="margin-top:10px"><label>Código do autenticador</label><input id="mfa-codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></div>' +
+      '<div class="rowbtns"><button class="btn" onclick="mfaConfirmar()">Confirmar e entrar</button><button class="btn secundario" onclick="sair()">Sair</button></div></div>';
+  } else {
+    h += '<h2 class="sec">Verificação em duas etapas</h2><div class="card">' +
+      '<p class="muted small">Não consegui preparar a verificação agora. Confira a conexão e tente de novo.</p>' +
+      '<div class="rowbtns"><button class="btn" onclick="mfaTentarDeNovo()">Tentar de novo</button><button class="btn secundario" onclick="sair()">Sair</button></div></div>';
+  }
+  return h + "</div>";
 }
 async function cadastrarEEntrar(tipo, dados){
   if(!ligado()){ setMsg("O sistema ainda não está ligado ao banco: falta preencher a chave de acesso (SUPABASE_ANON_KEY) no código.", "erro"); render(); return; }
@@ -577,6 +667,7 @@ async function cadastrarEEntrar(tipo, dados){
 async function sair(){
   try { if(ligado()) await sb.auth.signOut(); } catch(e){}
   SES = null; ultimaAssinatura = "";
+  MFA = { fase: "ok", factorId: null, challengeId: null, qr: "", secret: "" };
   DB = { clientes: [], lojas: [], entregadores: [], pedidos: [], ajudas: [], destaquesPagos: {}, carrinhos: DB.carrinhos };
   VIEW.tela = "home"; setMsg("");
   render();
@@ -652,7 +743,7 @@ function render(){
     if(SES.papel === "cliente") html += viewCliente();
     else if(SES.papel === "loja") html += viewLoja();
     else if(SES.papel === "entregador") html += viewEntregador();
-    else if(SES.papel === "dona") html += viewDona();
+    else if(SES.papel === "dona") html += (MFA.fase === "ok" ? viewDona() : viewMfa());
   }
   html += rodapeHTML();
   app.innerHTML = html;
@@ -1454,7 +1545,7 @@ function viewDona(){
         '<p class="muted small" style="margin-top:6px">Decida pela culpa com as provas do pedido (foto da saída × foto da chegada, códigos e horários) e com direito de defesa de quem for acusado — sem estorno automático contra a loja.</p></div>';
     });
   }
-  html += '<h2 class="sec">Acesso da plataforma</h2><div class="card"><p class="muted small">A área da ' + MARCA + ' abre com o login próprio da plataforma (e-mail e senha da conta tipo “dona” no Supabase). A troca de senha e a verificação em duas etapas desta conta entram na parte 3 da Etapa 2.</p></div>';
+  html += '<h2 class="sec">Acesso da plataforma</h2><div class="card"><p class="muted small">A área da ' + MARCA + ' abre com o login próprio da plataforma (e-mail e senha) e a <b>verificação em duas etapas</b>: um código de 6 números do aplicativo autenticador, que muda a cada 30 segundos. Se trocar de celular, desative a verificação aqui e ative de novo no aparelho novo, no próximo acesso.</p><div class="rowbtns"><button class="btn secundario" onclick="mfaDesativar()">Desativar a verificação em duas etapas</button></div></div>';
   html += "</div>";
   return html;
 }
@@ -1507,7 +1598,8 @@ async function recusarEnt(id){
       if(ses){
         SES = ses;
         VIEW.tela = SES.papel === "cliente" ? "lojas" : SES.papel;
-        await recarregar();
+        await prepararMfaDona();
+        if(!(SES.papel === "dona" && MFA.fase !== "ok")) await recarregar();
         render();
       }
     }
