@@ -190,7 +190,7 @@ const SUPABASE_URL = "https://xhmtbkjucoxksyclhtth.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhobXRia2p1Y294a3N5Y2xodHRoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyMjEwNTQsImV4cCI6MjExMzc5NzA1NH0.0ZwELpyjIxH6YisVvv_DcSX7qNKKNPxzWNfti7hmlUU";
 
 var sb = null;
-if(window.supabase && SUPABASE_ANON_KEY && SUPABASE_ANON_KEY !== "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhobXRia2p1Y294a3N5Y2xodHRoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyMjEwNTQsImV4cCI6MjExMzc5NzA1NH0.0ZwELpyjIxH6YisVvv_DcSX7qNKKNPxzWNfti7hmlUU"){
+if(window.supabase && SUPABASE_ANON_KEY && SUPABASE_ANON_KEY !== "COLE_AQUI_A_CHAVE_ANON"){
   sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 }
 function ligado(){ return !!sb; }
