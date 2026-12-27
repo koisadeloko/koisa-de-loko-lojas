@@ -1308,9 +1308,14 @@ async function entAceitar(id){
   var novoStatus = p.statusReal;
   if(p.socorro && !p.jaRetirado) novoStatus = "pronto"; /* socorro antes da retirada: volta ao fluxo normal */
   try {
-    await empurrarHistorico(p, e.nome + " aceitou " + (p.socorro ? "o socorro" : "a entrega") + " às " + agora());
+    /* Ordem importa (correção 27/12/2026): primeiro assume o pedido
+       (entregador_id = ele), depois grava no histórico. Antes era o
+       contrário e a trava do banco (RLS) bloqueava a anotação num
+       pedido que ainda não era dele: "new row violates row-level
+       security policy for table pedidos". */
     var r = await sb.from("pedidos").update({ entregador_id: e.id, status: novoStatus }).eq("id", id);
     if(r.error) throw r.error;
+    await empurrarHistorico(p, e.nome + " aceitou " + (p.socorro ? "o socorro" : "a entrega") + " às " + agora());
   } catch(err){ setMsg("Não consegui aceitar: " + erroAuth(err), "erro"); render(); return; }
   await recarregar();
   setMsg("Você aceitou o pedido #" + p.numero + ". Vá até a loja e confira o código de retirada.");
