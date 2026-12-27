@@ -1,0 +1,19 @@
+{
+  "name": "KOISA DE ⅃Oꓘ☺︎",
+  "short_name": "KOISA DE ⅃Oꓘ☺︎",
+  "description": "Faça já o seu pedido nas lojas de Mongaguá e Itanhaém",
+  "lang": "pt-BR",
+  "start_url": "/cliente",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#080826",
+  "theme_color": "#080826",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
