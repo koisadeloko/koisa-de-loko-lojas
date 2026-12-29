@@ -196,6 +196,13 @@ if(window.supabase && SUPABASE_ANON_KEY && SUPABASE_ANON_KEY !== "COLE_AQUI_A_CH
 }
 function ligado(){ return !!sb; }
 
+/* Etapa 2, parte 4 — pagamento real no Mercado Pago.
+   false = pagamento simulado (comportamento das etapas anteriores).
+   true  = Pix dentro da plataforma e crédito pela página segura do
+   Mercado Pago; o pedido nasce aguardando_pagamento e só aparece
+   para a loja depois que o pagamento é confirmado. */
+var PAGAMENTO_REAL = false;
+
 var MARCA = "KOISA DE ⅃Oꓘ☺︎";
 var CARRINHO_KEY = "koisa_real_carrinhos_v1";
 /* Marca gravada nas colunas de foto enquanto o upload real para o
@@ -278,7 +285,7 @@ function getPedido(id){ for(var i=0;i<DB.pedidos.length;i++) if(DB.pedidos[i].id
 function nomeEnt(id){ var e = getEnt(id); return e ? e.nome : "Entregador"; }
 
 var STATUS_TXT = {
-  novo: "Pedido confirmado", preparo: "Em preparo", pronto: "Pronto",
+  aguardando_pagamento: "Aguardando pagamento", novo: "Pedido confirmado", preparo: "Em preparo", pronto: "Pronto",
   saiu: "Saiu para entrega", chegando: "Chegando", entregue: "Entregue", cancelado: "Cancelado"
 };
 
@@ -339,7 +346,7 @@ function pedidoDaLinha(r, itens){
     id: r.id, numero: r.numero, lojaId: r.loja_id, clienteId: r.cliente_id,
     clienteTel: cli ? cli.telefone : (meta ? (meta.clienteTel || "") : ""),
     clienteNome: cli ? cli.nome : (meta ? (meta.clienteNome || "Cliente") : "Cliente"),
-    tipo: r.forma, pagamento: r.pagamento,
+    tipo: r.forma, pagamento: r.pagamento, pagamentoStatus: r.pagamento_status || "pendente", pagoEm: r.pago_em || null,
     status: statusReal === "socorro" ? "pronto" : statusReal,
     statusReal: statusReal,
     socorro: statusReal === "socorro",
@@ -729,7 +736,7 @@ function sessaoHTML(){
     '<button class="btn-sair" onclick="sair()">Trocar de perfil</button></div></div>';
 }
 function rodapeHTML(){
-  return "<footer>" + MARCA + " · Delivery de Mongaguá e Itanhaém<br>Etapa 2 do sistema de pedidos — dados reais no banco da plataforma; pagamento simulado nesta etapa, sem dinheiro real.</footer>";
+  return "<footer>" + MARCA + " · Delivery de Mongaguá e Itanhaém<br>Etapa 2 do sistema de pedidos — dados reais no banco da plataforma; " + (PAGAMENTO_REAL ? "pagamento real via Mercado Pago (Pix e crédito)." : "pagamento simulado nesta etapa, sem dinheiro real.") + "</footer>";
 }
 
 /* ---------- render principal ---------- */
@@ -937,6 +944,7 @@ function girarBanner(){
 function viewCliente(){
   if(VIEW.tela === "loja-detalhe") return viewLojaDetalhe();
   if(VIEW.tela === "acompanhar") return viewAcompanhar();
+  if(VIEW.tela === "pagar") return viewPagar();
   var c = SES.perfil;
   var html = '<div class="hero-bg"><div class="aurora-band" aria-hidden="true"></div>' +
   '<div class="hero" style="padding:26px 16px 18px"><div class="brand-name">KOISA DE <span class="grad">⅃Oꓘ☺︎</span></div>' +
@@ -999,7 +1007,7 @@ function viewCliente(){
       '<select id="ck-tipo" onchange="VIEW.tipoEntrega=this.value;render()"><option value="entrega"' + (VIEW.tipoEntrega !== "retirada" ? " selected" : "") + '>Entrega na minha casa</option><option value="retirada"' + (VIEW.tipoEntrega === "retirada" ? " selected" : "") + '>Retirar na loja</option></select></div>' +
       '<div class="field"><label>Gorjeta para o entregador (opcional, 100% dele)</label>' +
       '<select id="ck-gorjeta"><option value="0">Sem gorjeta</option><option value="2">R$ 2,00</option><option value="5">R$ 5,00</option><option value="10">R$ 10,00</option></select></div>' +
-      '<div class="field"><label>Pagamento dentro da plataforma (simulado)</label>' +
+      '<div class="field"><label>Pagamento dentro da plataforma' + (PAGAMENTO_REAL ? '' : ' (simulado)') + '</label>' +
       '<select id="ck-pagamento"><option value="pix">Pix</option><option value="credito">Cartão de crédito</option></select></div>' +
       '<table class="split"><tr><td>Produtos</td><td>' + fmt(subtotal) + "</td></tr>" +
       (VIEW.tipoEntrega === "retirada"
@@ -1007,7 +1015,7 @@ function viewCliente(){
         : '<tr><td>Entrega (' + esc(f.regra) + ")" + (lojaAtual.freteGratis ? " — promoção da loja" : "") + "</td><td>" + (lojaAtual.freteGratis ? "Grátis" : fmt(f.valor)) + "</td></tr>") +
       '<tr class="total"><td>Total (sem a gorjeta)</td><td>' + fmt(subtotal + (VIEW.tipoEntrega === "retirada" ? 0 : freteCliente)) + "</td></tr></table>" +
       '<p class="muted small" style="margin:8px 0 12px">Você paga antes da entrega, dentro da plataforma. Nada de dinheiro com o entregador.</p>' +
-      '<button class="btn" onclick="fecharPedido()">Fechar pedido e pagar (simulado)</button></div>';
+      '<button class="btn" onclick="fecharPedido()">' + (PAGAMENTO_REAL ? 'Fechar pedido e pagar' : 'Fechar pedido e pagar (simulado)') + '</button></div>';
   }
   /* meus pedidos */
   var meus = DB.pedidos.filter(function(p){ return p.clienteId === SES.userId; });
@@ -1064,10 +1072,10 @@ async function fecharPedido(){
     meta: true, clienteNome: c.nome, clienteTel: c.telefone,
     codigoRecebimento: codigoCliente(c.telefone),
     freteRegra: tipo === "retirada" ? "" : f.regra,
-    texto: "Pedido feito e pago (simulado) às " + agora()
+    texto: PAGAMENTO_REAL ? ("Pedido criado, aguardando pagamento às " + agora()) : ("Pedido feito e pago (simulado) às " + agora())
   };
   var rp = await sb.from("pedidos").insert({
-    cliente_id: SES.userId, loja_id: loja.id, status: "novo", forma: tipo,
+    cliente_id: SES.userId, loja_id: loja.id, status: PAGAMENTO_REAL ? "aguardando_pagamento" : "novo", forma: tipo,
     subtotal: div.subtotal, frete: div.freteCliente, frete_pago_pela_loja: lojaCobreFrete,
     gorjeta: div.gorjeta, total: div.totalCliente, pagamento: pagamento,
     taxa_gateway: div.taxaGw, comissao: div.comissao, loja_liquido: div.lojaLiquido,
@@ -1080,9 +1088,96 @@ async function fecharPedido(){
   DB.carrinhos[SES.clienteTel] = {};
   saveCarrinhos();
   await recarregar();
-  VIEW.pedidoId = rp.data.id; VIEW.tela = "acompanhar";
+  VIEW.pedidoId = rp.data.id;
+  if(PAGAMENTO_REAL){
+    VIEW.tela = "pagar";
+    render();
+    iniciarPagamento(rp.data.id);
+    return;
+  }
+  VIEW.tela = "acompanhar";
   setMsg("Pedido #" + rp.data.numero + " confirmado! Pagamento simulado aprovado. Seu código de recebimento é " + codigoCliente(c.telefone) + " — mostre os 4 números ao entregador (ou na loja, se for retirar).");
   render();
+}
+/* ================= PAGAMENTO REAL (Mercado Pago) =================
+   O pedido nasce 'aguardando_pagamento'; a função criar-pagamento gera
+   o Pix (QR dentro da plataforma) ou o link seguro de cartão; quem
+   confirma é o webhook do Mercado Pago — só então o pedido vira 'novo'
+   e aparece para a loja. */
+var PAG = { pedidoId: null, tipo: null, qr: null, qrImg: null, url: null, erro: null, carregando: false };
+var pagTimer = null;
+function pararVerificacaoPagamento(){ if(pagTimer){ clearInterval(pagTimer); pagTimer = null; } }
+async function iniciarPagamento(pedidoId){
+  PAG = { pedidoId: pedidoId, tipo: null, qr: null, qrImg: null, url: null, erro: null, carregando: true };
+  if(VIEW.tela === "pagar") render();
+  try {
+    var r = await sb.functions.invoke("criar-pagamento", { body: { pedido_id: pedidoId } });
+    if(r.error) throw new Error(r.error.message || "erro");
+    var d = r.data || {};
+    if(d.erro) throw new Error(d.erro);
+    PAG.tipo = d.tipo; PAG.qr = d.qr_code || null; PAG.qrImg = d.qr_code_base64 || null; PAG.url = d.url || null;
+  } catch(e){
+    PAG.erro = "Não consegui gerar o pagamento agora. Toque em tentar de novo.";
+  }
+  PAG.carregando = false;
+  if(VIEW.tela === "pagar" && VIEW.pedidoId === pedidoId) render();
+  verificarPagamentoLoop(pedidoId);
+}
+function verificarPagamentoLoop(pedidoId){
+  pararVerificacaoPagamento();
+  pagTimer = setInterval(async function(){
+    if(VIEW.tela !== "pagar" || VIEW.pedidoId !== pedidoId){ pararVerificacaoPagamento(); return; }
+    await recarregar();
+    var p = getPedido(pedidoId);
+    if(!p){ pararVerificacaoPagamento(); return; }
+    if(p.pagamentoStatus === "aprovado"){
+      pararVerificacaoPagamento();
+      VIEW.tela = "acompanhar";
+      setMsg("Pagamento aprovado! Pedido #" + p.numero + " confirmado. Seu código de recebimento é " + codigoCliente(SES.perfil.telefone) + " — mostre os 4 números ao entregador (ou na loja, se for retirar).");
+      render();
+    } else if(p.pagamentoStatus === "recusado"){
+      pararVerificacaoPagamento();
+      if(!PAG.erro){ PAG.erro = "O pagamento não foi aprovado. Confira os dados e tente de novo."; render(); }
+    }
+  }, 4000);
+}
+function irPagar(id){ VIEW.pedidoId = id; VIEW.tela = "pagar"; render(); iniciarPagamento(id); }
+function copiarPix(){
+  var el = document.getElementById("pix-copia");
+  if(!el) return;
+  el.select(); el.setSelectionRange(0, 99999);
+  var ok = function(){ setMsg("Código Pix copiado! É só colar no aplicativo do seu banco."); render(); };
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(el.value).then(ok, function(){ try{ document.execCommand("copy"); }catch(e){} ok(); }); }
+  else { try{ document.execCommand("copy"); }catch(e){} ok(); }
+}
+function viewPagar(){
+  var p = getPedido(VIEW.pedidoId);
+  if(!p){ VIEW.tela = "lojas"; return viewCliente(); }
+  if(p.pagamentoStatus === "aprovado"){ VIEW.tela = "acompanhar"; return viewAcompanhar(); }
+  var html = topoHTML("Pagamento do pedido #" + p.numero) +
+  '<div class="wrap">' + flashHTML() +
+  '<button class="btn secundario mini" onclick="acompanhar(\'' + p.id + '\')">← Voltar ao pedido</button>' +
+  '<div class="card" style="margin-top:14px"><h3>Total: ' + fmt(p.divisao.totalCliente) + '</h3>';
+  if(PAG.carregando || (PAG.pedidoId === p.id && !PAG.tipo && !PAG.erro)){
+    html += '<p class="muted">Gerando o seu pagamento…</p>';
+  } else if(PAG.erro){
+    html += '<div class="aviso erro">' + esc(PAG.erro) + '</div>' +
+      '<button class="btn" onclick="iniciarPagamento(\'' + p.id + '\')">Tentar de novo</button>';
+  } else if(PAG.tipo === "pix"){
+    html += '<p class="muted small">Pague no aplicativo do seu banco: aponte a câmera para o QR Code ou copie o código Pix. A confirmação chega sozinha, em alguns segundos — pode deixar esta tela aberta.</p>' +
+      (PAG.qrImg ? '<div style="text-align:center;margin:14px 0"><img alt="QR Code do Pix" style="width:240px;height:240px;background:#fff;border-radius:12px" src="data:image/png;base64,' + PAG.qrImg + '"></div>' : "") +
+      '<div class="field"><label>Código Pix (copia e cola)</label><textarea id="pix-copia" readonly rows="3">' + esc(PAG.qr || "") + '</textarea></div>' +
+      '<button class="btn" onclick="copiarPix()">Copiar código Pix</button>' +
+      '<p class="muted small" style="margin-top:10px">⏳ Aguardando a confirmação do pagamento…</p>';
+  } else if(PAG.tipo === "link"){
+    html += '<p class="muted small">O cartão é pago na página segura do Mercado Pago — os dados do seu cartão não passam pela plataforma. No fim, você volta para cá sozinho.</p>' +
+      '<a class="btn" href="' + esc(PAG.url) + '">Pagar com cartão no Mercado Pago</a>' +
+      '<p class="muted small" style="margin-top:10px">⏳ Depois de pagar, a confirmação aparece no acompanhamento do pedido.</p>';
+  } else {
+    html += '<button class="btn" onclick="iniciarPagamento(\'' + p.id + '\')">Gerar pagamento</button>';
+  }
+  html += '</div></div>';
+  return html;
 }
 function acompanhar(id){ VIEW.pedidoId = id; VIEW.tela = "acompanhar"; render(); }
 /* ----- sons das etapas do pedido (gerados no navegador, sem arquivo) ----- */
@@ -1148,7 +1243,8 @@ function viewAcompanhar(){
   '<table class="split"><tr><td>Produtos</td><td>' + fmt(p.divisao.subtotal) + '</td></tr>' +
   '<tr><td>Entrega</td><td>' + (p.tipo === "retirada" ? "Retirada na loja" : (p.divisao.freteCliente === 0 ? "Grátis (promoção da loja)" : fmt(p.divisao.freteCliente))) + '</td></tr>' +
   (p.divisao.gorjeta ? '<tr><td>Gorjeta do entregador</td><td>' + fmt(p.divisao.gorjeta) + "</td></tr>" : "") +
-  '<tr class="total"><td>Total pago (simulado)</td><td>' + fmt(p.divisao.totalCliente) + "</td></tr></table></div>" +
+  '<tr class="total"><td>' + (PAGAMENTO_REAL ? 'Total' : 'Total pago (simulado)') + '</td><td>' + fmt(p.divisao.totalCliente) + "</td></tr></table></div>" +
+  (p.status === "aguardando_pagamento" ? '<div class="card"><h3>⏳ Falta o pagamento</h3><p class="muted small">Este pedido só vai para a loja depois que o pagamento for aprovado. Você paga antes da entrega, dentro da plataforma.</p><button class="btn" onclick="irPagar(\'' + p.id + '\')">Pagar agora — ' + fmt(p.divisao.totalCliente) + '</button></div>' : "") +
   '<div class="card alt"><h3>Seu código de recebimento</h3><p class="muted small">' +
   (p.tipo === "retirada" ? "Mostre estes 4 números na loja para retirar o seu pedido:" : "Fale estes 4 números ao entregador na sua porta. A entrega só fecha com esse código:") +
   '</p><div class="codigo-grande">' + codigoCliente(c.telefone) + "</div>" +
@@ -1205,7 +1301,7 @@ function viewLoja(){
     '<p class="muted small">' + esc(l.categoria) + " · " + esc(l.cidade) + '</p>' +
     '<div class="aviso info" style="margin-top:12px">⏳ Seu cadastro está em análise. A ' + MARCA + ' aprova as lojas parceiras uma a uma — assim que a sua for aprovada, ela aparece para os clientes e este painel libera os pedidos.</div></div></div>';
   }
-  var pedidos = DB.pedidos.filter(function(p){ return p.lojaId === l.id; });
+  var pedidos = DB.pedidos.filter(function(p){ return p.lojaId === l.id && p.status !== "aguardando_pagamento"; });
   var html = topoHTML("Painel da loja — pedidos, acerto e a divisão do dinheiro") +
   '<div class="wrap">' + flashHTML() +
   '<div class="card"><h3>' + esc(l.nome) + '</h3>' +
@@ -1600,6 +1696,10 @@ async function recusarEnt(id){
         VIEW.tela = SES.papel === "cliente" ? "lojas" : SES.papel;
         await prepararMfaDona();
         if(!(SES.papel === "dona" && MFA.fase !== "ok")) await recarregar();
+        try {
+          var qp = new URLSearchParams(location.search).get("pedido");
+          if(qp && SES.papel === "cliente"){ var ped = getPedido(qp); if(ped && ped.clienteId === SES.userId){ VIEW.pedidoId = qp; VIEW.tela = "acompanhar"; } }
+        } catch(e){}
         render();
       }
     }
