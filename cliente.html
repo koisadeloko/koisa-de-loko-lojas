@@ -572,8 +572,6 @@ section{padding:52px 0}
 (function(){
   if('serviceWorker' in navigator){ navigator.serviceWorker.register('/sw.js').catch(function(){}); }
   var panel=document.getElementById('aplicativo');
-  var standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone;
-  if(standalone&&panel){ panel.style.display='none'; return; }
   var deferred=null;
   window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); deferred=e; });
   var btn=document.getElementById('btn-instalar');
@@ -581,7 +579,6 @@ section{padding:52px 0}
     if(deferred){ deferred.prompt(); deferred.userChoice.then(function(){ deferred=null; }); }
     else{ var s=document.getElementById('salvar'); if(s)s.scrollIntoView({behavior:'smooth'}); }
   }); }
-  window.addEventListener('appinstalled',function(){ if(panel)panel.style.display='none'; });
 })();
 </script>
 </body>
