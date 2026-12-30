@@ -96,6 +96,7 @@ h3{font-size:1.05rem}
 .prod:last-child{border-bottom:none}
 .prod .info{flex:1}
 .prod .preco{font-weight:800;color:var(--yellow);white-space:nowrap}
+.prod .foto{width:64px;height:64px;object-fit:cover;border-radius:12px;flex:none}
 .qtd{display:flex;align-items:center;gap:8px}
 .qtd button{width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:var(--card2);color:#fff;font-size:1.15rem;font-weight:800}
 .qtd b{min-width:20px;text-align:center}
@@ -306,7 +307,7 @@ function lojaDaLinha(r, produtos){
     nota: r.nota_media != null ? Number(r.nota_media) : null,
     avaliacoes: r.total_avaliacoes || 0,
     produtos: (produtos || []).map(function(p){
-      return { id: p.id, nome: p.nome, descricao: p.descricao || "", preco: num(p.preco), grande: !!p.grande, disponivel: p.disponivel !== false };
+      return { id: p.id, nome: p.nome, descricao: p.descricao || "", foto: p.foto_url || "", preco: num(p.preco), grande: !!p.grande, disponivel: p.disponivel !== false };
     })
   };
 }
@@ -1042,7 +1043,7 @@ function viewLojaDetalhe(){
   var car = carrinhoDe(SES.clienteTel)[l.id] || {};
   var prods = l.produtos.filter(function(p){ return p.disponivel; }).map(function(p){
     var q = car[p.id] || 0;
-    return '<div class="prod"><div class="info"><b>' + esc(p.nome) + '</b>' + (p.descricao ? '<br><span class="muted small">' + esc(p.descricao) + "</span>" : "") + '<br><span class="preco">' + fmt(p.preco) + "</span></div>" +
+    return '<div class="prod">' + (p.foto ? '<img class="foto" src="' + esc(p.foto) + '" alt="">' : "") + '<div class="info"><b>' + esc(p.nome) + '</b>' + (p.descricao ? '<br><span class="muted small">' + esc(p.descricao) + "</span>" : "") + '<br><span class="preco">' + fmt(p.preco) + "</span></div>" +
       '<div class="qtd"><button onclick="mudarQtd(\'' + l.id + "','" + p.id + '\',-1)">−</button><b>' + q + '</b><button onclick="mudarQtd(\'' + l.id + "','" + p.id + '\',1)">+</button></div></div>';
   }).join("");
   return topoHTML(esc(l.nome) + " · " + esc(l.cidade)) +
